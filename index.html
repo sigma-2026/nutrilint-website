@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>食标尺 NutriLint — 食品包材印前预检与电子签收存证</title>
+    <meta
+      name="description"
+      content="发印之前，看清每一毫米。本地预检，把问题标在原稿上。六大现行国标实时核算 × PDF/X-1a 印前编译 × 微信 20 秒 SHA-256 电子签收存证。"
+    />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("nutrilint-theme-v10");
+          if (t !== "day" && t !== "night") {
+            t =
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "day"
+                : "night";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "night");
+        }
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen antialiased">
+    <a href="#main-content" class="nl-skip-link">跳过导航，进入主要内容</a>
+    <div id="main-content" tabindex="-1" class="outline-none">
+      <div id="root"></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

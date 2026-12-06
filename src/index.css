@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--nl-bg);
+  color: var(--nl-text);
+  font-family: var(--nl-font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--nl-dur-snappy) var(--nl-ease-standard),
+    color var(--nl-dur-snappy) var(--nl-ease-standard);
+}
+
+.nl-skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-on-button);
+  background-color: var(--nl-button);
+  border-bottom-right-radius: 6px;
+  transform: translateY(-200%);
+}
+
+.nl-skip-link:focus,
+.nl-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--nl-text);
+  outline-offset: 2px;
+}

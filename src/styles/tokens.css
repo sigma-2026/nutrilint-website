@@ -1,0 +1,418 @@
+/* 食标尺 NutriLint · v10 朱砂校样室｜明暗双主题 (Night 夜校 / Day 日校) */
+/* Strict hairline rules, editorial Noto Serif SC + Noto Sans SC + Noto Sans Mono, immutable proof paper */
+
+:root,
+[data-theme="night"] {
+  color-scheme: dark;
+  --nl-bg: #18191B;
+  --nl-panel: #222427;
+  --nl-well: #101113;
+  --nl-level: #2D2F33;
+  --nl-line: #41444A;
+  --nl-faint: #323439;
+  --nl-text: #F3F4F5;
+  --nl-second: #C6C9CE;
+  --nl-muted: #A6ABB2;
+  --nl-accent: #FF896E;
+  --nl-button: #FF896E;
+  --nl-on-button: #261714;
+  --nl-wash: #392727;
+  --nl-ok: #9BC8BA;
+  --nl-ok-wash: rgba(155, 200, 186, 0.12);
+  --nl-warn: #B6C5E4;
+  --nl-warn-wash: rgba(182, 197, 228, 0.12);
+
+  /* Proof Paper (immutable physical substrate across Night & Day) */
+  --nl-paper: #FAFAFB;
+  --nl-paper-ink: #202226;
+  --nl-paper-sub: #535961;
+  --nl-paper-rule: #ADB2B9;
+  --nl-ink-red: #963E2B;
+  --nl-seal: #AB3C2B;
+  --nl-ivory: #FFFFFF;
+
+  /* Backwards-compatible legacy aliases */
+  --nl-canvas-warm: var(--nl-bg);
+  --nl-canvas-carbon: var(--nl-well);
+  --nl-panel-subtle: var(--nl-level);
+  --nl-border: var(--nl-faint);
+  --nl-border-strong: var(--nl-line);
+  --nl-ink-k100: var(--nl-text);
+  --nl-ink-secondary: var(--nl-second);
+  --nl-ink-muted: var(--nl-muted);
+  --nl-block-red: var(--nl-accent);
+  --nl-block-bg: var(--nl-wash);
+  --nl-warn-amber: var(--nl-warn);
+  --nl-warn-bg: var(--nl-warn-wash);
+  --nl-pass-emerald: var(--nl-ok);
+  --nl-pass-bg: var(--nl-ok-wash);
+  --nl-eng-blue: var(--nl-warn);
+  --nl-eng-blue-bg: var(--nl-warn-wash);
+
+  /* Typography.
+     The first family of each stack resolves to the self-hosted next/font face when the
+     host app declares it (see apps/web/src/app/layout.tsx); the static names below keep the
+     desktop shell, and any host without next/font, on the same stack. */
+  --nl-font-serif: var(--nl-font-serif-v10, "Noto Serif SC"), "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --nl-font-sans: var(--nl-font-sans-v10, "Noto Sans SC"), "PingFang SC", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --nl-font-mono: var(--nl-font-mono-v10, "Noto Sans Mono"), "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, monospace;
+}
+
+[data-theme="day"] {
+  color-scheme: light;
+  --nl-bg: #F2F3F5;
+  --nl-panel: #FFFFFF;
+  --nl-well: #E4E6E9;
+  --nl-level: #E9EBED;
+  --nl-line: #C5C9CF;
+  --nl-faint: #DBDDE1;
+  --nl-text: #1B1D20;
+  --nl-second: #40454B;
+  --nl-muted: #59616B;
+  --nl-accent: #AA3E2D;
+  --nl-button: #A83A2A;
+  --nl-on-button: #FFFFFF;
+  --nl-wash: #F8E9E8;
+  --nl-ok: #376453;
+  --nl-ok-wash: rgba(55, 100, 83, 0.10);
+  --nl-warn: #4C5C80;
+  --nl-warn-wash: rgba(76, 92, 128, 0.10);
+
+  /* Proof Paper */
+  --nl-paper: #FAFAFB;
+  --nl-paper-ink: #202226;
+  --nl-paper-sub: #535961;
+  --nl-paper-rule: #ADB2B9;
+  --nl-ink-red: #963E2B;
+  --nl-seal: #AB3C2B;
+  --nl-ivory: #FFFFFF;
+}
+
+.nl-serif {
+  font-family: var(--nl-font-serif);
+}
+
+.nl-sans {
+  font-family: var(--nl-font-sans);
+}
+
+.nl-mono {
+  font-family: var(--nl-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.nl-hairline {
+  border: 1px solid var(--nl-faint);
+}
+
+.nl-hairline-strong {
+  border: 1px solid var(--nl-line);
+}
+
+.nl-drafting-grid {
+  background-color: var(--nl-well);
+  background-image:
+    linear-gradient(to right, rgba(166, 171, 178, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(166, 171, 178, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.nl-drafting-grid-dark {
+  background-color: #101113;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* K100 Four-Color Black Misregistration Ghosting Simulation Filter (0.15mm CMYK plate shift) */
+.nl-k100-misreg-ghost {
+  filter: drop-shadow(0.9px 0.4px 0 rgba(0, 174, 239, 0.55))
+          drop-shadow(-0.8px -0.5px 0 rgba(236, 0, 140, 0.50))
+          drop-shadow(0.4px -0.7px 0 rgba(255, 242, 0, 0.55));
+}
+
+/* ==========================================================================
+   NutriLint Unified Motion System (Desktop · Web · H5)
+   Restrained, critically-damped, interruptible motion inspired by Gemini & Claude.
+   Strictly GPU-composited properties (transform, opacity) + zero-reflow grid collapse.
+   ========================================================================== */
+
+:root {
+  /* Platform pacing scale: 1.0 on Desktop/Web, 0.85 on compact H5 viewports */
+  --nl-motion-scale: 1;
+
+  /* Durations */
+  --nl-dur-instant: calc(110ms * var(--nl-motion-scale));
+  --nl-dur-snappy: calc(200ms * var(--nl-motion-scale));
+  --nl-dur-smooth: calc(300ms * var(--nl-motion-scale));
+  --nl-dur-gentle: calc(420ms * var(--nl-motion-scale));
+
+  /* Curves (critically damped, zero overshoot) */
+  --nl-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --nl-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nl-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --nl-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Micro-travel distances */
+  --nl-dist-xs: 4px;
+  --nl-dist-sm: 8px;
+  --nl-dist-md: 14px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --nl-motion-scale: 0.85;
+  }
+}
+
+[data-motion-density="compact"] {
+  --nl-motion-scale: 0.85;
+}
+
+/* Smooth theme surface & ink transitions */
+.nl-surface-transition {
+  transition:
+    background-color var(--nl-dur-snappy) var(--nl-ease-standard),
+    border-color var(--nl-dur-snappy) var(--nl-ease-standard),
+    color var(--nl-dur-snappy) var(--nl-ease-standard);
+}
+
+/* Tactile button / chip press micro-interaction */
+.nl-press {
+  transition:
+    transform var(--nl-dur-instant) var(--nl-ease-standard),
+    background-color var(--nl-dur-instant) var(--nl-ease-standard),
+    border-color var(--nl-dur-instant) var(--nl-ease-standard),
+    color var(--nl-dur-instant) var(--nl-ease-standard),
+    opacity var(--nl-dur-instant) var(--nl-ease-standard),
+    box-shadow var(--nl-dur-instant) var(--nl-ease-standard);
+  will-change: transform;
+}
+
+.nl-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Subtle interactive card hover settle */
+.nl-card-interactive {
+  transition:
+    transform var(--nl-dur-snappy) var(--nl-ease-emphasized),
+    border-color var(--nl-dur-snappy) var(--nl-ease-standard),
+    background-color var(--nl-dur-snappy) var(--nl-ease-standard),
+    box-shadow var(--nl-dur-snappy) var(--nl-ease-standard);
+}
+
+.nl-card-interactive:hover {
+  border-color: var(--nl-line);
+}
+
+/* Keyframes */
+@keyframes nl-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nl-dist-sm), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nl-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nl-slide-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(-1 * var(--nl-dist-xs)), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nl-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes nl-pulse-soft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+}
+
+.nl-fade-up {
+  animation: nl-fade-up var(--nl-dur-snappy) var(--nl-ease-emphasized) both;
+}
+
+.nl-fade-in {
+  animation: nl-fade-in var(--nl-dur-snappy) var(--nl-ease-standard) both;
+}
+
+.nl-slide-down {
+  animation: nl-slide-down var(--nl-dur-snappy) var(--nl-ease-emphasized) both;
+}
+
+.nl-stagger-item {
+  animation: nl-fade-up var(--nl-dur-smooth) var(--nl-ease-emphasized) both;
+  animation-delay: calc(var(--nl-stagger-index, 0) * 38ms);
+}
+
+.nl-pulse-dot {
+  animation: nl-pulse-soft 2.4s var(--nl-ease-standard) infinite;
+}
+
+/* Calm AI-style loading shimmer */
+.nl-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--nl-level) 0%,
+    color-mix(in srgb, var(--nl-line) 55%, var(--nl-level)) 50%,
+    var(--nl-level) 100%
+  );
+  background-size: 200% 100%;
+  animation: nl-shimmer-sweep 1.9s var(--nl-ease-standard) infinite;
+}
+
+/* Zero-reflow collapsible panel (grid-template-rows 0fr <-> 1fr) */
+.nl-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--nl-dur-smooth) var(--nl-ease-emphasized),
+    opacity var(--nl-dur-snappy) var(--nl-ease-standard);
+}
+
+.nl-collapse[data-state="open"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.nl-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Modal backdrop & panel (enter + exit) */
+.nl-backdrop {
+  opacity: 0;
+  backdrop-filter: blur(0px);
+  transition:
+    opacity var(--nl-dur-snappy) var(--nl-ease-standard),
+    backdrop-filter var(--nl-dur-smooth) var(--nl-ease-standard);
+}
+
+.nl-backdrop[data-state="open"] {
+  opacity: 1;
+  backdrop-filter: blur(3px);
+}
+
+.nl-modal-panel {
+  opacity: 0;
+  transform: translate3d(0, var(--nl-dist-sm), 0) scale(0.975);
+  transition:
+    opacity var(--nl-dur-snappy) var(--nl-ease-emphasized),
+    transform var(--nl-dur-smooth) var(--nl-ease-emphasized);
+  will-change: transform, opacity;
+}
+
+.nl-modal-panel[data-state="open"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.nl-modal-panel[data-state="closed"] {
+  transition:
+    opacity var(--nl-dur-instant) var(--nl-ease-exit),
+    transform var(--nl-dur-instant) var(--nl-ease-exit);
+}
+
+/* Drawer panel (right slide enter + exit) */
+.nl-drawer-right {
+  transform: translate3d(100%, 0, 0);
+  transition: transform var(--nl-dur-smooth) var(--nl-ease-emphasized);
+  will-change: transform;
+}
+
+.nl-drawer-right[data-state="open"] {
+  transform: translate3d(0, 0, 0);
+}
+
+.nl-drawer-right[data-state="closed"] {
+  transition: transform var(--nl-dur-snappy) var(--nl-ease-exit);
+}
+
+/* Toast / Banner (enter + exit) */
+.nl-toast {
+  opacity: 0;
+  transform: translate3d(0, calc(-1 * var(--nl-dist-xs)), 0);
+  transition:
+    opacity var(--nl-dur-snappy) var(--nl-ease-standard),
+    transform var(--nl-dur-snappy) var(--nl-ease-emphasized);
+  will-change: transform, opacity;
+}
+
+.nl-toast[data-state="open"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Icon rotation helper */
+.nl-chevron {
+  transition: transform var(--nl-dur-snappy) var(--nl-ease-emphasized);
+}
+
+/* Smooth paper zoom settle */
+.nl-proof-zoom {
+  transition: transform var(--nl-dur-snappy) var(--nl-ease-emphasized);
+  will-change: transform;
+}
+
+/* Reduced Motion Accessibility Guardrail */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nl-motion-scale: 0.01;
+  }
+
+  .nl-fade-up,
+  .nl-fade-in,
+  .nl-slide-down,
+  .nl-stagger-item,
+  .nl-pulse-dot,
+  .nl-shimmer {
+    animation: none !important;
+  }
+
+  .nl-press:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .nl-modal-panel,
+  .nl-drawer-right,
+  .nl-toast,
+  .nl-collapse,
+  .nl-backdrop,
+  .nl-proof-zoom,
+  .nl-chevron {
+    transition-duration: 0.01ms !important;
+  }
+}
