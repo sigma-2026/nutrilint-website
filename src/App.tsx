@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   FONT_PRESETS_PUBLIC_COEFFICIENTS,
   STATUTORY_HEIGHT_TARGETS_MM,
@@ -10,16 +10,29 @@ import {
 } from "./components/V10Primitives.tsx";
 import { MotionCollapse } from "./components/MotionPrimitives.tsx";
 import {
+  BatchCompilerRace,
+  EngineMiniGraphic,
+  OpticalCaliperProof,
+  PrepressPlateLab,
+  RevealBlock,
+  ScrollProgressHairline,
+  SpotlightPanel,
+  TightInkPreflightScanner,
+  TiltProofFrame,
+} from "./components/NutriLintShowcase.tsx";
+import {
   AlertOctagon,
   ArrowRight,
   CheckCircle2,
-  Crosshair,
+  Cpu,
   FileCheck2,
+  KeyRound,
+  Layers,
   Lock,
   Ruler,
   ScanSearch,
   ShieldCheck,
-  Ticket,
+  Terminal,
 } from "lucide-react";
 
 interface QuickScreenHit {
@@ -37,11 +50,9 @@ interface QuickScreenResult {
   detected_allergens: string[];
 }
 
-const APP_BASE = (import.meta.env.VITE_APP_URL ?? "").replace(/\/+$/, "");
-const appHref = (path: string) => `${APP_BASE}${path}`;
-
 const BANNED_121 = ["监制", "总经销", "经销", "推广", "荣誉出品", "出品", "品牌运营商"];
 const ZERO_ADD = ["零添加", "0添加", "不添加", "无添加", "未添加"];
+const GB2760_BAKERY_BANNED = ["脱氢乙酸钠", "脱氢乙酸"];
 
 function quickScreenText(text: string): QuickScreenResult {
   const hits: QuickScreenHit[] = [];
@@ -67,6 +78,17 @@ function quickScreenText(text: string): QuickScreenResult {
       });
     }
   }
+  for (const t of GB2760_BAKERY_BANNED) {
+    if (text.includes(t)) {
+      hits.push({
+        term: t,
+        category: "GB 2760-2024 烘焙类禁用添加剂",
+        severity: "block",
+        legal_ref: "GB 2760-2024 表 A.1（糕点/面包/饼干等类别已删除）",
+        fix_hint: "核对食品分类号与配方，若属烘焙/糕点类须移除该防腐剂并核查带入原则 3.4.1(a)。",
+      });
+    }
+  }
   return {
     safe: hits.length === 0,
     hit_count: hits.length,
@@ -75,8 +97,81 @@ function quickScreenText(text: string): QuickScreenResult {
   };
 }
 
+const ENGINE_CAPABILITIES = [
+  {
+    code: "01 / RULES",
+    icon: ShieldCheck,
+    title: "六大现行国标确定性引擎",
+    tag: "Rust 0-I/O · GB/T 8170",
+    desc: "表 A.1 添加剂、带入原则 3.4.1(a) 与 QID 零误差核算。",
+  },
+  {
+    code: "02 / PREPRESS",
+    icon: Layers,
+    title: "单组件 + FullLabel 全标签印前编译",
+    tag: "PDF/X-1a:2001 · EPS Level 2",
+    desc: "CFF 实心字高反算 + 专色白墨版 + -0.02mm BWR 二维码。",
+  },
+  {
+    code: "03 / BRIDGE",
+    icon: Cpu,
+    title: "本地 600 DPI 预检与 AI / CDR 直连桥",
+    tag: "零上传 · 一步撤销",
+    desc: "本地扫描印前 PDF，一键回填 AI / CorelDRAW 独立图层。",
+  },
+  {
+    code: "04 / AGENT",
+    icon: Terminal,
+    title: "35 项统一 CLI + 本地 MCP 双壳",
+    tag: "自动安装 PATH · Agent 就绪",
+    desc: "桌面、终端与外部 AI Agent 共用同一套离线国标内核。",
+  },
+];
+
+const AGENT_TABS = [
+  {
+    id: "audit",
+    label: "国标合规核算 CLI",
+    caption: "在终端或脚本中直接执行 0-I/O 确定性六大国标核验，返回 JSON Pointer 字段定位与修约轨迹。",
+    code: "nutrilint audit-label --input ./cookie_spec.json --json\nnutrilint calc-solid-height --font source_han_sans_regular --target-mm 3.0",
+    simLatency: "4.6 ms · 0-I/O",
+    simLines: [
+      '{ "blocks": 3, "warns": 1, "rules": ["GB7718_ZERO_ADD", "GB2760_TABLE_A1", "SAMR113_ENTRUSTED"] }',
+      '{ "recommended_pt": 12.11, "solid_height_mm": 3.09, "safety_margin": "+3%" }',
+    ],
+  },
+  {
+    id: "preflight",
+    label: "本地印前预检与桥接",
+    caption: "零上传检查印前 PDF 的实印字高与转曲空白页，并一键推送到当前打开的 Illustrator 文档。",
+    code: "nutrilint preflight-pdf --file ./dieline_v3.pdf --json\nnutrilint bridge-push-illustrator --spec ./cookie_spec.json --full-label",
+    simLatency: "17 ms · local-bridge",
+    simLines: [
+      "✓ Tight-Ink 600 DPI: solid_date=3.09mm, solid_text=2.06mm, .notdef=0",
+      "✓ Illustrator Bridge: embedded 1 FullLabel layer (Ctrl+Z undo ready)",
+    ],
+  },
+  {
+    id: "mcp",
+    label: "本地 MCP Server（35 项工具）",
+    caption: "对接 Claude Desktop / Cursor 等外部 Agent 客户端，把食标尺变成你的专属食品法规与印前副驾。",
+    code: "nutrilint mcp\n# 暴露 35 项本地工具：合规审计、字高反算、PDF 预检、AI/CDR 桥接等",
+    simLatency: "1.9 ms · stdio",
+    simLines: [
+      "← tools/list: 35 unified NutriLint tools ready",
+      '→ call audit_label({ "sku": "butter-cookie-250g" })',
+      '← { "verdict": "BLOCK", "fixable_auto": true, "coverage": "FullLabel" }',
+    ],
+  },
+] as const;
+
+type AgentTabId = (typeof AGENT_TABS)[number]["id"];
+
 export function HomePage() {
-  const [activeTool, setActiveTool] = useState<"none" | "caliper" | "screener">("none");
+  const [activeTool, setActiveTool] = useState<"none" | "caliper" | "screener">("caliper");
+  const [agentTab, setAgentTab] = useState<AgentTabId>("audit");
+  const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
+  const [simLines, setSimLines] = useState<number>(0);
 
   const [fontPreset, setFontPreset] = useState<string>("source_han_sans_regular");
   const [targetMm, setTargetMm] = useState<number>(3.0);
@@ -108,12 +203,25 @@ export function HomePage() {
   }, [fontPreset, targetMm, charKind]);
 
   const screenResult = useMemo(() => quickScreenText(screenInput), [screenInput]);
+  const currentAgent = AGENT_TABS.find((t) => t.id === agentTab) ?? AGENT_TABS[0];
 
-  const handleImportToStudio = () => {
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem("nutrilint_quick_screen_text", screenInput);
-      window.location.href = appHref("/studio");
-    }
+  useEffect(() => {
+    setSimLines(0);
+  }, [agentTab]);
+
+  const handleCopyAgentCmd = () => {
+    void navigator.clipboard?.writeText(currentAgent.code).then(() => {
+      setCopiedCmd(true);
+      window.setTimeout(() => setCopiedCmd(false), 1800);
+    });
+  };
+
+  const handleRunSim = () => {
+    setSimLines(1);
+    currentAgent.simLines.forEach((_, idx) => {
+      if (idx === 0) return;
+      window.setTimeout(() => setSimLines(idx + 1), idx * 170);
+    });
   };
 
   return (
@@ -121,6 +229,7 @@ export function HomePage() {
       className="min-h-screen flex flex-col"
       style={{ backgroundColor: "var(--nl-bg)", color: "var(--nl-text)" }}
     >
+      <ScrollProgressHairline />
       <header
         className="sticky top-0 z-30 backdrop-blur-md"
         style={{
@@ -129,7 +238,7 @@ export function HomePage() {
         }}
       >
         <div className="max-w-[1328px] mx-auto px-4 sm:px-6 h-[72px] sm:h-[80px] flex items-center justify-between gap-2 sm:gap-6">
-          <a href="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a href="#" className="flex items-center gap-2 sm:gap-3 shrink-0">
             <BrandSeal size={36} />
             <div className="flex items-baseline gap-2.5">
               <span className="text-[19px] font-bold tracking-tight" style={{ color: "var(--nl-text)" }}>
@@ -139,62 +248,67 @@ export function HomePage() {
                 className="hidden sm:inline nl-mono text-[11px] tracking-[0.14em]"
                 style={{ color: "var(--nl-muted)" }}
               >
-                NUTRILINT
+                NUTRILINT · V1.0 桌面离线版
               </span>
             </div>
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-9 text-[14px] font-medium"
+            className="hidden md:flex items-center gap-8 text-[14px] font-medium"
             style={{ color: "var(--nl-second)" }}
           >
             <a href="#case" className="hover:opacity-80 transition-opacity">
-              校样案例
+              光学卡尺
+            </a>
+            <a href="#engine" className="hover:opacity-80 transition-opacity">
+              核心引擎
             </a>
             <a href="#toolbox" className="hover:opacity-80 transition-opacity">
               免费工具
             </a>
-            <a href="#pricing" className="hover:opacity-80 transition-opacity">
-              按款定价
+            <a href="#agent" className="hover:opacity-80 transition-opacity">
+              CLI & MCP
+            </a>
+            <a href="#buyout" className="hover:opacity-80 transition-opacity">
+              桌面买断
             </a>
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <ThemeToggle />
             <a
-              href={appHref("/login")}
-              className="px-2 text-[14px] font-medium hover:opacity-80 transition-opacity"
-              style={{ color: "var(--nl-second)" }}
-            >
-              登录
-            </a>
-            <a
-              href={appHref("/studio")}
-              className="inline-flex items-center gap-2 px-3 sm:px-5 h-[44px] rounded-[6px] text-[14px] font-semibold nl-press hover:opacity-90 shrink-0"
+              href="#buyout"
+              className="inline-flex items-center gap-2 px-3 sm:px-5 h-[42px] rounded-[6px] text-[13.5px] font-semibold nl-press hover:opacity-90 shrink-0"
               style={{
                 backgroundColor: "var(--nl-button)",
                 color: "var(--nl-on-button)",
               }}
             >
-              <span>打开工作台</span>
+              <span>获取桌面离线版</span>
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
         </div>
       </header>
 
+      {/* Hero */}
       <section className="max-w-[1328px] w-full mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-8 nl-fade-up">
-            <div className="flex items-center gap-4 text-[13px]">
-              <span className="nl-mono tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-                NL / 01
+          <div className="lg:col-span-6 space-y-7 nl-fade-up">
+            <div className="flex flex-wrap items-center gap-3 text-[12.5px]">
+              <span
+                className="nl-mono px-2.5 py-1 rounded-[4px] font-medium"
+                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
+              >
+                V1.0 桌面离线买断版
               </span>
-              <span style={{ color: "var(--nl-muted)" }}>食品包材印前预检</span>
+              <span style={{ color: "var(--nl-muted)" }}>
+                GB 7718 / 28050 / 2760 · 市监令 113 号
+              </span>
             </div>
 
             <h1
-              className="nl-serif text-[46px] sm:text-[62px] xl:text-[70px] font-semibold leading-[1.16] tracking-[-0.02em]"
+              className="nl-serif text-[44px] sm:text-[58px] xl:text-[66px] font-semibold leading-[1.16] tracking-[-0.02em]"
               style={{ color: "var(--nl-text)" }}
             >
               发印之前，
@@ -202,24 +316,24 @@ export function HomePage() {
               看清每一毫米。
             </h1>
 
-            <p className="text-[17px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-              本地预检，把问题标在原稿上。
+            <p className="text-[15.5px] leading-relaxed max-w-[540px]" style={{ color: "var(--nl-second)" }}>
+              六大国标核验 · 实印字高反算 · FullLabel PDF/X-1a 直出 · AI / CDR 直连。
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <a
-                href={appHref("/studio")}
+                href="#case"
                 className="inline-flex items-center gap-2 px-6 h-[46px] rounded-[6px] text-[14px] font-semibold nl-press hover:opacity-90"
                 style={{
                   backgroundColor: "var(--nl-button)",
                   color: "var(--nl-on-button)",
                 }}
               >
-                <span>免费预检一款</span>
+                <span>体验 4× 光学卡尺与套印模拟</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
-                href={appHref("/studio?mode=copilot")}
+                href="#buyout"
                 className="inline-flex items-center justify-center px-6 h-[46px] rounded-[6px] text-[14px] font-medium nl-press hover:opacity-85"
                 style={{
                   border: "1px solid var(--nl-line)",
@@ -227,171 +341,211 @@ export function HomePage() {
                   backgroundColor: "transparent",
                 }}
               >
-                查看小窗助手模式
+                了解离线买断授权
               </a>
             </div>
 
-            <div className="flex items-center gap-7 pt-4 text-[13px]" style={{ color: "var(--nl-muted)" }}>
-              <span className="inline-flex items-center gap-2">
-                <Lock className="w-4 h-4" />
-                <span>原稿不上传</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Crosshair className="w-4 h-4" />
-                <span>标明每一处必改</span>
-              </span>
+            <div
+              className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5"
+              style={{ borderTop: "1px solid var(--nl-faint)" }}
+            >
+              {[
+                { k: "6 大现行国标", v: "Rust 0-I/O 确定性核验" },
+                { k: "FullLabel + AI/CDR", v: "全标签直出 PDF/X-1a" },
+                { k: "35 项 CLI / MCP", v: "原生接入 AI Agent" },
+                { k: "ML-DSA-65 买断", v: "NL4- 离线激活零订阅" },
+              ].map((m) => (
+                <div key={m.k}>
+                  <div className="nl-mono text-[13px] font-semibold" style={{ color: "var(--nl-text)" }}>
+                    {m.k}
+                  </div>
+                  <div className="text-[11.5px] mt-0.5" style={{ color: "var(--nl-muted)" }}>
+                    {m.v}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <PackagingDielineCard />
+            <TiltProofFrame>
+              <PackagingDielineCard />
+            </TiltProofFrame>
           </div>
         </div>
       </section>
 
+      {/* 3-Step Workflow */}
       <section className="max-w-[1328px] w-full mx-auto px-6 pb-14">
-        <div
-          className="rounded-[10px] p-6 sm:p-7 grid grid-cols-1 md:grid-cols-3 gap-6"
-          style={{
-            backgroundColor: "var(--nl-panel)",
-            border: "1px solid var(--nl-faint)",
-          }}
-        >
-          {[
-            {
-              step: "01",
-              title: "导入你的标签",
-              desc: "填品名和配料表，或传局部照片自动识字；原稿留在本地不上传。",
-            },
-            {
-              step: "02",
-              title: "逐项改掉必改红线",
-              desc: "自动查出实印字高不够、禁用添加剂、违禁宣称与委托方标示问题，支持一键补正字高。",
-            },
-            {
-              step: "03",
-              title: "拿到 3 样成品直接开工",
-              desc: "免费导出《合规体检报告 PDF》，按需生成可印刷 PDF/EPS 终稿，或发微信让甲方签字确认。",
-            },
-          ].map((item) => (
-            <div key={item.step} className="space-y-2">
-              <div className="flex items-center gap-2.5">
+        <RevealBlock>
+          <div
+            className="rounded-[10px] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4"
+            style={{
+              backgroundColor: "var(--nl-panel)",
+              border: "1px solid var(--nl-faint)",
+            }}
+          >
+            {[
+              { step: "01", title: "导入配方或刀版 PDF", tag: "600 DPI · 0 上传" },
+              { step: "02", title: "拦截六大国标红线", tag: "Rust 0-I/O" },
+              { step: "03", title: "直出印前或回填 AI / CDR", tag: "PDF/X-1a · Ctrl+Z" },
+            ].map((item) => (
+              <div key={item.step} className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="nl-mono text-[12px] font-semibold px-2 py-0.5 rounded-[4px]"
+                    style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
+                  >
+                    {item.step}
+                  </span>
+                  <h2 className="text-[15px] font-semibold">{item.title}</h2>
+                </div>
                 <span
-                  className="nl-mono text-[12px] font-semibold px-2 py-0.5 rounded-[4px]"
-                  style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
+                  className="nl-mono text-[11px] px-2 py-0.5 rounded-[4px] shrink-0"
+                  style={{ backgroundColor: "var(--nl-well)", color: "var(--nl-muted)" }}
                 >
-                  第 {item.step} 步
+                  {item.tag}
                 </span>
-                <h2 className="text-[16px] font-semibold">{item.title}</h2>
               </div>
-              <p className="text-[13px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                {item.desc}
-              </p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </RevealBlock>
       </section>
 
       <div className="max-w-[1328px] w-full mx-auto px-6">
         <div className="h-px w-full" style={{ backgroundColor: "var(--nl-faint)" }} />
       </div>
 
+      {/* Case 01: 4x Optical Caliper Loupe + CMYK/3D Plate Lab */}
       <section id="case" className="max-w-[1328px] w-full mx-auto px-6 py-14 lg:py-16 space-y-8">
-        <div className="space-y-3">
-          <div className="flex items-center gap-4 text-[13px]">
-            <span className="nl-mono tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-              CASE 01
-            </span>
-            <span style={{ color: "var(--nl-muted)" }}>真实读数 / 示例校样</span>
+        <RevealBlock>
+          <div className="space-y-3">
+            <div className="flex items-center gap-4 text-[13px]">
+              <span className="nl-mono tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
+                01 / OPTICAL CALIPER & PREPRESS LAB
+              </span>
+              <span style={{ color: "var(--nl-muted)" }}>真实读数 / 4× 游标卡尺放大镜 · 套印重影 · 3D 分层</span>
+            </div>
+            <h2
+              className="nl-serif text-[32px] sm:text-[42px] font-semibold tracking-[-0.015em]"
+              style={{ color: "var(--nl-text)" }}
+            >
+              这 0.82 mm，肉眼很容易错过。
+            </h2>
           </div>
-          <h2
-            className="nl-serif text-[32px] sm:text-[42px] font-semibold tracking-[-0.015em]"
-            style={{ color: "var(--nl-text)" }}
-          >
-            这 0.82 mm，肉眼很容易错过。
-          </h2>
-        </div>
 
-        <div
-          className="rounded-[10px] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
-          style={{
-            backgroundColor: "var(--nl-panel)",
-            border: "1px solid var(--nl-faint)",
-          }}
-        >
           <div
-            className="lg:col-span-6 rounded-[6px] p-6 sm:p-8"
+            className="mt-8 rounded-[10px] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
             style={{
-              backgroundColor: "var(--nl-paper)",
-              color: "var(--nl-paper-ink)",
+              backgroundColor: "var(--nl-panel)",
+              border: "1px solid var(--nl-faint)",
             }}
           >
-            <div className="h-px w-full mb-6" style={{ backgroundColor: "var(--nl-paper-rule)" }} />
-            <div className="grid grid-cols-2 items-end">
-              <div className="pr-6 space-y-5" style={{ borderRight: "1px solid var(--nl-paper-rule)" }}>
-                <div className="h-[132px] flex items-end justify-start">
-                  <div className="w-full pb-1" style={{ borderBottom: "1.5px solid var(--nl-ink-red)" }}>
-                    <span className="nl-serif text-[74px] sm:text-[84px] leading-none font-semibold block">
-                      净
-                    </span>
-                  </div>
-                </div>
-                <div className="nl-mono text-[13px]" style={{ color: "var(--nl-paper-sub)" }}>
-                  01 原稿
+            <OpticalCaliperProof />
+
+            <div className="lg:col-span-5 px-3 sm:px-5 py-4 flex flex-col justify-between gap-7">
+              <div className="space-y-3.5">
+                <h3 className="text-[23px] sm:text-[25px] font-semibold tracking-tight">
+                  4× 光学卡尺直测实印墨水。
+                </h3>
+                <div
+                  className="inline-flex items-center gap-2.5 nl-mono text-[20px] font-medium"
+                  style={{ color: "var(--nl-accent)" }}
+                >
+                  <Ruler className="w-5 h-5" />
+                  <span>Δ 0.82 mm</span>
                 </div>
               </div>
 
-              <div className="pl-6 space-y-5">
-                <div className="h-[132px] flex items-end justify-start">
-                  <div className="w-full pb-1" style={{ borderBottom: "1.5px solid var(--nl-ink-red)" }}>
-                    <span className="nl-serif text-[104px] sm:text-[116px] leading-none font-semibold block">
-                      净
-                    </span>
+              <div className="pt-5 grid grid-cols-2 gap-5" style={{ borderTop: "1px solid var(--nl-faint)" }}>
+                <div>
+                  <div className="nl-mono text-[26px] sm:text-[30px] font-medium" style={{ color: "var(--nl-accent)" }}>
+                    2.18 mm
+                  </div>
+                  <div className="text-[12.5px] mt-1" style={{ color: "var(--nl-muted)" }}>
+                    标称 3.0mm 实印
                   </div>
                 </div>
-                <div className="nl-mono text-[13px]" style={{ color: "var(--nl-paper-sub)" }}>
-                  02 建议校样
+                <div>
+                  <div className="nl-mono text-[26px] sm:text-[30px] font-medium" style={{ color: "var(--nl-text)" }}>
+                    ≥ 3.09 mm
+                  </div>
+                  <div className="text-[12.5px] mt-1" style={{ color: "var(--nl-muted)" }}>
+                    反算实印保障
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+        </RevealBlock>
 
-          <div className="lg:col-span-6 px-3 sm:px-6 py-4 flex flex-col justify-between gap-10">
-            <div className="space-y-4">
-              <h3 className="text-[24px] sm:text-[26px] font-semibold tracking-tight">
-                同一基线，比较实印高度。
-              </h3>
-              <div
-                className="inline-flex items-center gap-2.5 nl-mono text-[20px] font-medium"
-                style={{ color: "var(--nl-accent)" }}
-              >
-                <Ruler className="w-5 h-5" />
-                <span>Δ 0.82 mm</span>
-              </div>
-            </div>
+        <RevealBlock delayMs={70}>
+          <TightInkPreflightScanner />
+        </RevealBlock>
 
-            <div className="pt-6 grid grid-cols-2 gap-6" style={{ borderTop: "1px solid var(--nl-faint)" }}>
-              <div>
-                <div className="nl-mono text-[28px] sm:text-[32px] font-medium" style={{ color: "var(--nl-accent)" }}>
-                  2.18 mm
-                </div>
-                <div className="text-[13px] mt-1" style={{ color: "var(--nl-muted)" }}>
-                  当前实印
-                </div>
-              </div>
-              <div>
-                <div className="nl-mono text-[28px] sm:text-[32px] font-medium" style={{ color: "var(--nl-text)" }}>
-                  3.00 mm
-                </div>
-                <div className="text-[13px] mt-1" style={{ color: "var(--nl-muted)" }}>
-                  本例目标
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <RevealBlock delayMs={110}>
+          <PrepressPlateLab />
+        </RevealBlock>
+
+        <RevealBlock delayMs={140}>
+          <BatchCompilerRace />
+        </RevealBlock>
       </section>
 
+      {/* Core Engine & Prepress */}
+      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20 space-y-8">
+        <RevealBlock>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-2.5">
+              <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
+                02 / CORE ENGINE & PREPRESS
+              </div>
+              <h2
+                className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                style={{ color: "var(--nl-text)" }}
+              >
+                不止于查错，直接交付可付印的矢量终稿。
+              </h2>
+            </div>
+            <span className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
+              100% 本地 Rust 确定性内核 · 单款编译 17ms
+            </span>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+            {ENGINE_CAPABILITIES.map((cap) => {
+              const Icon = cap.icon;
+              return (
+                <SpotlightPanel
+                  key={cap.code}
+                  className="rounded-[10px] p-6 sm:p-7 space-y-3.5"
+                  style={{
+                    backgroundColor: "var(--nl-panel)",
+                    border: "1px solid var(--nl-faint)",
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-muted)" }}>
+                      <Icon className="w-4 h-4" style={{ color: "var(--nl-accent)" }} />
+                      <span>{cap.code}</span>
+                    </span>
+                    <span
+                      className="nl-mono text-[11px] px-2.5 py-0.5 rounded-[4px]"
+                      style={{ backgroundColor: "var(--nl-well)", color: "var(--nl-second)" }}
+                    >
+                      {cap.tag}
+                    </span>
+                  </div>
+                  <EngineMiniGraphic code={cap.code} />
+                  <h3 className="text-[18px] font-semibold tracking-tight">{cap.title}</h3>
+                </SpotlightPanel>
+              );
+            })}
+          </div>
+        </RevealBlock>
+      </section>
+
+      {/* Free Interactive Toolbox */}
       <section
         id="toolbox"
         className="w-full py-16 lg:py-20"
@@ -403,14 +557,19 @@ export function HomePage() {
       >
         <div className="max-w-[1328px] mx-auto px-6 space-y-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2
-              className="nl-serif text-[34px] sm:text-[42px] font-semibold tracking-[-0.015em]"
-              style={{ color: "var(--nl-text)" }}
-            >
-              免费印前工具
-            </h2>
+            <div className="space-y-2">
+              <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
+                03 / FREE LOCAL TOOLS
+              </div>
+              <h2
+                className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                style={{ color: "var(--nl-text)" }}
+              >
+                免费印前体验工具
+              </h2>
+            </div>
             <span className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
-              ● 本机离线计算 · 原稿不上传
+              ● 浏览器本机计算 · 原稿不上传
             </span>
           </div>
 
@@ -426,6 +585,9 @@ export function HomePage() {
                 <div className="space-y-3">
                   <Ruler className="w-5 h-5" style={{ color: "var(--nl-muted)" }} />
                   <h3 className="text-[22px] font-semibold">实心字高反算</h3>
+                  <p className="text-[13px]" style={{ color: "var(--nl-second)" }}>
+                    根据常见印刷字体实心系数，立即反算 AI / CDR 安全字号。
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -452,7 +614,7 @@ export function HomePage() {
               >
                 <div className="space-y-2">
                   <div className="nl-mono text-[11px] tracking-[0.14em]" style={{ color: "var(--nl-muted)" }}>
-                    TARGET
+                    TARGET SOLID HEIGHT
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="nl-mono text-[38px] font-medium leading-none">{targetMm.toFixed(2)}</span>
@@ -481,7 +643,7 @@ export function HomePage() {
                   </div>
                   <div className="flex items-center justify-between nl-mono text-[10px]" style={{ color: "var(--nl-muted)" }}>
                     <span>0</span>
-                    <span>6</span>
+                    <span>6 mm</span>
                   </div>
                 </div>
               </div>
@@ -497,7 +659,10 @@ export function HomePage() {
               <div className="flex flex-col justify-between gap-8">
                 <div className="space-y-3">
                   <ScanSearch className="w-5 h-5" style={{ color: "var(--nl-muted)" }} />
-                  <h3 className="text-[22px] font-semibold">标签用词快筛</h3>
+                  <h3 className="text-[22px] font-semibold">红线用词与添加剂快筛</h3>
+                  <p className="text-[13px]" style={{ color: "var(--nl-second)" }}>
+                    快检市监令 113 号委托称谓、GB 7718 零添加、GB 2760 禁用防腐剂与隐蔽致敏原。
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -523,18 +688,21 @@ export function HomePage() {
                 }}
               >
                 <div className="space-y-2.5">
-                  <div className="text-[12px] font-bold">营养成分表</div>
+                  <div className="text-[12px] font-bold">标签红线预检</div>
                   <div className="h-px w-full" style={{ backgroundColor: "var(--nl-paper-rule)" }} />
                   <div
-                    className="h-4 w-[76%] rounded-[2px] flex items-center px-1.5"
+                    className="h-4 w-[82%] rounded-[2px] flex items-center px-1.5"
                     style={{ backgroundColor: "#F3C7BE" }}
                   >
-                    <div className="h-1 w-[62%] rounded-full" style={{ backgroundColor: "#963E2B" }} />
+                    <div className="h-1 w-[68%] rounded-full" style={{ backgroundColor: "#963E2B" }} />
                   </div>
                   <div className="h-1.5 w-[88%] rounded-full bg-[#D1D5DB]" />
                   <div className="h-1.5 w-[64%] rounded-full bg-[#D1D5DB]" />
                 </div>
-                <div className="flex justify-end pt-2">
+                <div className="flex items-center justify-between pt-2">
+                  <span className="nl-mono text-[10px]" style={{ color: "#963E2B" }}>
+                    命中 {screenResult.hit_count} 项
+                  </span>
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center"
                     style={{
@@ -542,7 +710,7 @@ export function HomePage() {
                       color: "var(--nl-seal)",
                     }}
                   >
-                    <span className="nl-mono text-sm font-bold leading-none">+</span>
+                    <span className="nl-mono text-sm font-bold leading-none">!</span>
                   </div>
                 </div>
               </div>
@@ -701,7 +869,7 @@ export function HomePage() {
               >
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4" style={{ color: "var(--nl-ok)" }} />
-                  <span className="text-[15px] font-semibold">违禁词与委托标示快筛</span>
+                  <span className="text-[15px] font-semibold">违禁词、委托标示与 GB 2760 添加剂快筛</span>
                 </div>
                 <span className="text-[11px]" style={{ color: "var(--nl-muted)" }}>
                   仅在本地检查 · 不上传原稿
@@ -727,7 +895,7 @@ export function HomePage() {
                     style={{ backgroundColor: "var(--nl-ok-wash)", color: "var(--nl-ok)" }}
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>未检出 12.1 违禁称谓与 GB 7718 零添加红线词。</span>
+                    <span>未检出 12.1 违禁称谓、GB 7718 零添加或烘焙类脱氢乙酸钠红线。</span>
                   </div>
                 ) : (
                   screenResult.hits.map((h, i) => (
@@ -743,7 +911,7 @@ export function HomePage() {
                         <span className="font-semibold flex items-center gap-1.5" style={{ color: "var(--nl-accent)" }}>
                           <AlertOctagon className="w-4 h-4 shrink-0" />
                           <span>
-                            命中违禁词「{h.term}」— {h.category}
+                            命中红线「{h.term}」— {h.category}
                           </span>
                         </span>
                         <span className="nl-mono text-[11px]" style={{ color: "var(--nl-accent)" }}>
@@ -772,123 +940,220 @@ export function HomePage() {
                   </div>
                 )}
               </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleImportToStudio}
-                  className="inline-flex items-center gap-2 px-5 h-[42px] rounded-[6px] text-[13px] font-semibold cursor-pointer nl-press hover:opacity-90"
-                  style={{
-                    backgroundColor: "var(--nl-button)",
-                    color: "var(--nl-on-button)",
-                  }}
-                >
-                  <span>带入工作台深度核验</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
             </div>
           </MotionCollapse>
         </div>
       </section>
 
-      <section id="pricing" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-4 space-y-6">
-            <div className="space-y-3">
+      {/* CLI & MCP Dual-Shell */}
+      <section id="agent" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-20">
+        <RevealBlock>
+          <div
+            className="rounded-[12px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            style={{
+              backgroundColor: "var(--nl-panel)",
+              border: "1px solid var(--nl-faint)",
+            }}
+          >
+            <div className="lg:col-span-5 space-y-4">
               <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
-                03 / SIGN-OFF
+                04 / CLI + MCP DUAL-SHELL
               </div>
-              <h2
-                className="nl-serif text-[36px] sm:text-[42px] font-semibold tracking-[-0.015em]"
-                style={{ color: "var(--nl-text)" }}
-              >
-                签发按需选。
+              <h2 className="nl-serif text-[28px] sm:text-[34px] font-semibold leading-snug">
+                35 项统一工具，桌面与 Agent 同核。
               </h2>
-            </div>
-
-            <div className="flex items-center gap-6 text-[13px]" style={{ color: "var(--nl-muted)" }}>
-              <span className="inline-flex items-center gap-2">
-                <Ticket className="w-4 h-4" />
-                <span>按款交付</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4" />
-                <span>签收存证</span>
-              </span>
-            </div>
-
-            <div className="pt-2 flex flex-wrap gap-4 text-[13px]">
-              <a
-                href={appHref("/approve/demo-cookie-2026")}
-                className="underline underline-offset-4 hover:opacity-80"
-                style={{ color: "var(--nl-second)" }}
-              >
-                预览微信电子签收页 →
-              </a>
-              <a
-                href={appHref("/verify/NL26CERT0001")}
-                className="underline underline-offset-4 hover:opacity-80"
-                style={{ color: "var(--nl-muted)" }}
-              >
-                签收存证查验 →
-              </a>
-            </div>
-          </div>
-
-          <div className="lg:col-span-8">
-            <div
-              className="rounded-[10px] p-4 sm:p-6"
-              style={{
-                backgroundColor: "var(--nl-panel)",
-                border: "1px solid var(--nl-faint)",
-              }}
-            >
-              <div className="grid grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                <span className="col-span-4 nl-mono tracking-[0.1em]">PLAN</span>
-                <span className="col-span-5">适用范围</span>
-                <span className="col-span-3 text-right">价格</span>
-              </div>
-
-              <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
-                {[
-                  { plan: "免费预检", scope: "查看样稿与检验结果", price: "¥0", featured: false },
-                  { plan: "单款签发", scope: "一款终稿与签收存证", price: "¥69", featured: true },
-                  { plan: "五款套餐", scope: "五款签发额度，可分次使用", price: "¥199", featured: false },
-                  { plan: "工作室年卡", scope: "连续审校与批量输出", price: "¥599 / 年", featured: false },
-                ].map((row) => (
-                  <div
-                    key={row.plan}
-                    className={`grid grid-cols-12 items-center px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
+              <div className="flex flex-wrap gap-2 pt-2">
+                {AGENT_TABS.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setAgentTab(tab.id);
+                      setCopiedCmd(false);
+                    }}
+                    className="px-3.5 py-2 rounded-[6px] text-[12.5px] font-medium cursor-pointer nl-press"
                     style={{
-                      backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
-                      borderColor: "var(--nl-faint)",
+                      border: "1px solid var(--nl-line)",
+                      backgroundColor: agentTab === tab.id ? "var(--nl-button)" : "transparent",
+                      color: agentTab === tab.id ? "var(--nl-on-button)" : "var(--nl-text)",
                     }}
                   >
-                    {row.featured && (
-                      <span
-                        className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full"
-                        style={{ backgroundColor: "var(--nl-accent)" }}
-                      />
-                    )}
-                    <span className="col-span-4 text-[16px] font-semibold">{row.plan}</span>
-                    <span className="col-span-5 text-[14px]" style={{ color: "var(--nl-second)" }}>
-                      {row.scope}
-                    </span>
-                    <span
-                      className="col-span-3 text-right nl-mono text-[18px] font-medium"
-                      style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-text)" }}
-                    >
-                      {row.price}
-                    </span>
-                  </div>
+                    {tab.label}
+                  </button>
                 ))}
               </div>
             </div>
+
+            <div
+              className="lg:col-span-7 rounded-[8px] p-5 space-y-3"
+              style={{
+                backgroundColor: "#111317",
+                color: "#ECEEF2",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
+            >
+              <div className="flex items-center justify-between gap-2 text-[12px]" style={{ color: "#9AA4B6" }}>
+                <span className="nl-mono">{currentAgent.label}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleRunSim}
+                    className="px-2.5 py-1 rounded-[4px] text-[11.5px] cursor-pointer"
+                    style={{
+                      border: "1px solid rgba(255,137,110,0.45)",
+                      backgroundColor: "rgba(255,137,110,0.18)",
+                      color: "#FFFFFF",
+                    }}
+                  >
+                    ▶ 模拟运行
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyAgentCmd}
+                    className="px-2.5 py-1 rounded-[4px] text-[11.5px] cursor-pointer"
+                    style={{
+                      border: "1px solid rgba(255,255,255,0.2)",
+                      color: "#FFFFFF",
+                    }}
+                  >
+                    {copiedCmd ? "已复制" : "复制命令"}
+                  </button>
+                </div>
+              </div>
+
+              <pre
+                className="nl-mono text-[12.5px] leading-relaxed p-4 rounded-[6px] overflow-x-auto"
+                style={{ backgroundColor: "#0B0D11", color: "#E6EDF3" }}
+              >
+                <code>{currentAgent.code}</code>
+              </pre>
+              {simLines > 0 && (
+                <div
+                  className="rounded-[6px] p-3 space-y-1.5 nl-fade-up"
+                  style={{
+                    backgroundColor: "rgba(18, 30, 26, 0.92)",
+                    border: "1px solid rgba(155, 200, 186, 0.3)",
+                  }}
+                  role="status"
+                >
+                  <div className="flex items-center justify-between nl-mono text-[10.5px]" style={{ color: "#9BC8BA" }}>
+                    <span>STDOUT</span>
+                    <span>{currentAgent.simLatency}</span>
+                  </div>
+                  <pre className="nl-mono text-[11.5px] leading-relaxed overflow-x-auto" style={{ color: "#D6F5E8" }}>
+                    <code>{currentAgent.simLines.slice(0, simLines).join("\n")}</code>
+                  </pre>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </RevealBlock>
       </section>
 
+      {/* V1.0 Offline Buyout Licensing */}
+      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20">
+        <RevealBlock>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-4 space-y-5">
+              <div className="space-y-2.5">
+                <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
+                  05 / V1.0 OFFLINE BUYOUT
+                </div>
+                <h2
+                  className="nl-serif text-[34px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                  style={{ color: "var(--nl-text)" }}
+                >
+                  一次买断，本机离线终生可用。
+                </h2>
+              </div>
+
+
+
+              <div className="flex flex-wrap items-center gap-5 text-[13px]" style={{ color: "var(--nl-muted)" }}>
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="w-4 h-4" />
+                  <span>原稿零上传</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <KeyRound className="w-4 h-4" />
+                  <span>NL4- 离线验签</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <FileCheck2 className="w-4 h-4" />
+                  <span>macOS 签名公证</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div
+                className="rounded-[10px] p-4 sm:p-6"
+                style={{
+                  backgroundColor: "var(--nl-panel)",
+                  border: "1px solid var(--nl-faint)",
+                }}
+              >
+                <div className="grid grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  <span className="col-span-4 nl-mono tracking-[0.1em]">EDITION</span>
+                  <span className="col-span-5">核心能力与交付范围</span>
+                  <span className="col-span-3 text-right">授权模式</span>
+                </div>
+
+                <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
+                  {[
+                    {
+                      plan: "免费预检体验",
+                      scope: "六大国标核验 · 实心字高反算 · 红线快筛",
+                      mode: "免费使用",
+                      featured: false,
+                    },
+                    {
+                      plan: "V1.0 桌面离线买断版",
+                      scope: "FullLabel PDF/X-1a · AI/CDR 桥 · 8 口味批量 · 35 项 CLI/MCP",
+                      mode: "一次买断 · NL4- 离线码",
+                      featured: true,
+                    },
+                    {
+                      plan: "包装工作室 / 企业多机",
+                      scope: "多席位离线码 · 统一印前模板 · 工作流对接",
+                      mode: "按席位买断",
+                      featured: false,
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.plan}
+                      className={`grid grid-cols-12 items-center gap-2 px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
+                      style={{
+                        backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
+                        borderColor: "var(--nl-faint)",
+                      }}
+                    >
+                      {row.featured && (
+                        <span
+                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full"
+                          style={{ backgroundColor: "var(--nl-accent)" }}
+                        />
+                      )}
+                      <span className="col-span-4 text-[15.5px] font-semibold">{row.plan}</span>
+                      <span className="col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                        {row.scope}
+                      </span>
+                      <span
+                        className="col-span-3 text-right nl-mono text-[13px] font-medium"
+                        style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-text)" }}
+                      >
+                        {row.mode}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </RevealBlock>
+      </section>
+
+      {/* Closing CTA */}
       <section className="max-w-[1328px] w-full mx-auto px-6 pb-16">
         <div
           className="rounded-[10px] px-7 py-8 sm:px-10 sm:py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
@@ -897,18 +1162,20 @@ export function HomePage() {
             border: "1px solid var(--nl-faint)",
           }}
         >
-          <h2 className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]">
-            开工之前，先过一尺。
-          </h2>
+          <div>
+            <h2 className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]">
+              开工之前，先过一尺。
+            </h2>
+          </div>
           <a
-            href={appHref("/studio")}
+            href="#toolbox"
             className="inline-flex items-center gap-2 px-6 h-[46px] rounded-[6px] text-[14px] font-semibold shrink-0 transition-opacity hover:opacity-90"
             style={{
               backgroundColor: "var(--nl-button)",
               color: "var(--nl-on-button)",
             }}
           >
-            <span>免费预检一款</span>
+            <span>立即免费试测</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
@@ -922,19 +1189,22 @@ export function HomePage() {
             color: "var(--nl-muted)",
           }}
         >
-          <span className="nl-mono tracking-[0.12em]">ED. 10 / 02</span>
+          <span className="nl-mono tracking-[0.12em]">NUTRILINT · V1.0 OFFLINE EDITION</span>
           <div className="flex flex-wrap items-center gap-6">
-            <a href={appHref("/studio")} className="hover:opacity-80">
-              印前工作台
+            <a href="#case" className="hover:opacity-80">
+              光学卡尺
             </a>
-            <a href={appHref("/studio?mode=copilot")} className="hover:opacity-80">
-              桌面副驾
+            <a href="#engine" className="hover:opacity-80">
+              核心引擎
             </a>
-            <a href={appHref("/approve/demo-cookie-2026")} className="hover:opacity-80">
-              微信签收演示
+            <a href="#toolbox" className="hover:opacity-80">
+              免费工具
             </a>
-            <a href={appHref("/verify/NL26CERT0001")} className="hover:opacity-80">
-              存证查验
+            <a href="#agent" className="hover:opacity-80">
+              CLI & MCP
+            </a>
+            <a href="#buyout" className="hover:opacity-80">
+              桌面买断
             </a>
           </div>
         </div>
