@@ -505,9 +505,9 @@ export const TightInkPreflightScanner: React.FC = () => {
 
   const items = [
     { label: "生产日期实印字高", bad: "2.18 mm（低于 3.0mm）", good: "3.09 mm · 实心安全 ✓" },
-    { label: "GB 2760 烘焙添加剂", bad: "检出脱氢乙酸钠（已禁用）", good: "表 A.1 合规配方 ✓" },
+    { label: "GB 2760 烘焙添加剂", bad: "检出脱氢乙酸钠（已禁用）", good: "合规配方 ✓" },
     { label: "市监令 113 委托称谓", bad: "违规使用「监制 / 总经销」", good: "委托方 / 受托方规范 ✓" },
-    { label: "BWR 数字标签二维码", bad: "未做防油墨扩张补偿", good: "-0.02 mm BWR 单路径 ✓" },
+    { label: "数字标签防糊码二维码", bad: "未做防油墨扩张处理", good: "矢量防糊码 · 扫码秒识别 ✓" },
   ];
 
   return (
@@ -522,7 +522,7 @@ export const TightInkPreflightScanner: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-accent)" }}>
             <ScanLine className="w-4 h-4" />
-            <span>600 DPI TIGHT-INK 本地 PDF 激光预检扫描台</span>
+            <span>本地 600 DPI 印前激光预检扫描台</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -569,9 +569,9 @@ export const TightInkPreflightScanner: React.FC = () => {
           <div className={`nl-laser-beam ${fixedMode ? "is-ok" : "is-fail"}`} aria-hidden="true" />
 
           <div className="flex items-center justify-between text-[11px] nl-mono pb-3 mb-4" style={{ borderBottom: "1px solid var(--nl-paper-rule)", color: "var(--nl-paper-sub)" }}>
-            <span>黄油曲奇饼干 250g · FullLabel 刀版样张</span>
+            <span>黄油曲奇饼干 250g · 包装刀版样张</span>
             <span style={{ color: fixedMode ? "#376453" : "#963E2B", fontWeight: 700 }}>
-              {fixedMode ? "✓ PREFLIGHT PASSED · 0 BLOCKS" : "✕ PREFLIGHT BLOCKED · 3 RED LINES"}
+              {fixedMode ? "✓ 预检通过 · 无红线违规" : "✕ 预检拦截 · 发现 3 项红线"}
             </span>
           </div>
 
@@ -589,7 +589,7 @@ export const TightInkPreflightScanner: React.FC = () => {
               </div>
             </div>
             <div className="p-3 rounded-[6px]" style={{ backgroundColor: fixedMode ? "#EEF7F2" : "#FDF2F0", border: `1px solid ${fixedMode ? "rgba(55,100,83,0.3)" : "rgba(170,62,45,0.35)"}` }}>
-              <div className="nl-mono text-[10px]" style={{ color: "var(--nl-paper-sub)" }}>生产日期 · 600 DPI 真测</div>
+              <div className="nl-mono text-[10px]" style={{ color: "var(--nl-paper-sub)" }}>生产日期 · 实印字高真测</div>
               <div className="nl-mono font-bold mt-1">
                 {fixedMode ? "2026/12/12 · 实高 3.09 mm ✓" : "2026/12/12 · 实高 2.18 mm ✕"}
               </div>
@@ -597,7 +597,7 @@ export const TightInkPreflightScanner: React.FC = () => {
             <div className="p-3 rounded-[6px]" style={{ backgroundColor: "#F4F5F7", border: "1px solid var(--nl-paper-rule)" }}>
               <div className="nl-mono text-[10px]" style={{ color: "var(--nl-paper-sub)" }}>数字标签二维码</div>
               <div className="nl-mono font-bold mt-1">
-                {fixedMode ? "i_overlay 单路径 · -0.02mm BWR" : "位图栅格 · 印前易糊码"}
+                {fixedMode ? "矢量单路径 · 防油墨扩张" : "普通位图 · 印前易糊码"}
               </div>
             </div>
           </div>
@@ -607,7 +607,7 @@ export const TightInkPreflightScanner: React.FC = () => {
       <div className="lg:col-span-5 space-y-3">
         <div className="flex items-center justify-between">
           <span className="nl-mono text-[11px] tracking-[0.1em]" style={{ color: "var(--nl-muted)" }}>
-            REAL-TIME TELEMETRY
+            实时预检项明细
           </span>
           <span className="nl-mono text-[11px]" style={{ color: autoToggle ? "var(--nl-ok)" : "var(--nl-muted)" }}>
             {autoToggle ? "● 自动对照演示中" : "手动锁定"}
@@ -699,7 +699,7 @@ export const BatchCompilerRace: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <Zap className="w-4 h-4" style={{ color: "var(--nl-accent)" }} />
           <span className="nl-mono text-[11.5px] tracking-[0.08em]" style={{ color: "var(--nl-accent)" }}>
-            RUST PARALLEL PREPRESS COMPILER · 8 口味实时并行制版
+            多口味批量制版 · 8 个口味同时出印前终稿
           </span>
         </div>
 
@@ -708,7 +708,7 @@ export const BatchCompilerRace: React.FC = () => {
             className="nl-mono text-[13px] font-semibold"
             style={{ color: "var(--nl-ok)", fontVariantNumeric: "tabular-nums" }}
           >
-            单款 17.0ms · 8 口味 {elapsed.toFixed(1)}ms
+            8 个口味同时出稿 · 耗时 {elapsed.toFixed(1)} ms
           </span>
           <button
             type="button"
@@ -720,7 +720,7 @@ export const BatchCompilerRace: React.FC = () => {
               color: "var(--nl-text)",
             }}
           >
-            ↻ 重放编译
+            ↻ 重放演示
           </button>
         </div>
       </div>
@@ -749,7 +749,7 @@ export const BatchCompilerRace: React.FC = () => {
                 className="nl-mono text-[10.5px] font-semibold shrink-0"
                 style={{ color: compiled ? "var(--nl-ok)" : "var(--nl-muted)" }}
               >
-                {compiled ? "PDF/X-1a ✓" : "编译中…"}
+                {compiled ? "印前终稿 ✓" : "生成中…"}
               </span>
             </div>
           );
@@ -763,11 +763,11 @@ export const BatchCompilerRace: React.FC = () => {
       >
         <span className="inline-flex items-center gap-2 font-semibold">
           <Cpu className="w-4 h-4" style={{ color: "var(--nl-accent)" }} />
-          <span>FullLabel 独立图层直连桥</span>
+          <span>一键回填设计软件</span>
         </span>
         <span className="hidden sm:block flex-1 h-[2px] mx-3 nl-bridge-beam" />
         <span className="px-2.5 py-0.5 rounded-[4px]" style={{ backgroundColor: "var(--nl-ok-wash)", color: "var(--nl-ok)" }}>
-          Illustrator / CorelDRAW · Ctrl+Z 一步撤销
+          Illustrator / CorelDRAW 独立图层 · Ctrl+Z 一步撤销
         </span>
       </div>
     </div>
@@ -775,10 +775,10 @@ export const BatchCompilerRace: React.FC = () => {
 };
 
 const PREPRESS_LAYERS = [
-  { id: "L4", key: "K100", name: "表层法规图文与配料表", spec: "K100 单黑 · 实心 ≥ 2.06 mm", accent: "#AA3E2D" },
-  { id: "L3", key: "GB28050", name: "GB 28050 营养成分表矢量框", spec: "rustybuzz 整数 um 混排", accent: "#4C5C80" },
-  { id: "L2", key: "BWR", name: "数字标签 BWR 二维码", spec: "i_overlay 单路径 · -0.02 mm", accent: "#376453" },
-  { id: "L1", key: "WHITE", name: "专色白墨铺底版 (/Separation /White)", spec: "PDF/X-1a:2001 · /OPM 1", accent: "#7C8594" },
+  { id: "L4", key: "单黑文字", name: "表层法规图文与配料表", spec: "纯黑单色印 · 实心字高 ≥ 2.06 mm", accent: "#AA3E2D" },
+  { id: "L3", key: "营养表", name: "GB 28050 营养成分表矢量框", spec: "框线精准对齐 · 印前不断线", accent: "#4C5C80" },
+  { id: "L2", key: "二维码", name: "数字标签防糊码二维码", spec: "防油墨扩张 · 扫码秒识别", accent: "#376453" },
+  { id: "L1", key: "白墨铺底", name: "专色白墨铺底版", spec: "独立白墨通道 · 防透底", accent: "#7C8594" },
 ] as const;
 
 /**
@@ -788,10 +788,10 @@ export const PrepressPlateLab: React.FC = () => {
   const [misreg, setMisreg] = useState(true);
   const [exploded, setExploded] = useState(true);
   const [activeChannels, setActiveChannels] = useState<Record<string, boolean>>({
-    K100: true,
-    GB28050: true,
-    BWR: true,
-    WHITE: true,
+    单黑文字: true,
+    营养表: true,
+    二维码: true,
+    白墨铺底: true,
   });
   const stackRef = useRef<HTMLDivElement>(null);
 
@@ -837,7 +837,7 @@ export const PrepressPlateLab: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-accent)" }}>
             <Sparkles className="w-4 h-4" />
-            <span>CMYK 四色黑套印重影模拟</span>
+            <span>小字防套印重影对比</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -862,7 +862,7 @@ export const PrepressPlateLab: React.FC = () => {
                 color: !misreg ? "#101113" : "var(--nl-text)",
               }}
             >
-              食标尺 K100 单黑
+              食标尺纯黑单色印
             </button>
           </div>
         </div>
@@ -878,7 +878,7 @@ export const PrepressPlateLab: React.FC = () => {
           <div className="flex items-center justify-between text-[11px] nl-mono" style={{ color: "var(--nl-paper-sub)" }}>
             <span>6pt 微小配料表印前实拍模拟</span>
             <span style={{ color: misreg ? "#963E2B" : "#376453", fontWeight: 700 }}>
-              {misreg ? "C75 M68 Y67 K90 · 渗色糊字" : "C0 M0 Y0 K100 · 单黑锐利"}
+              {misreg ? "四色混印 · 轻微错位就发虚糊字" : "纯黑单色印 · 6pt 小字依然锐利"}
             </span>
           </div>
 
@@ -896,7 +896,7 @@ export const PrepressPlateLab: React.FC = () => {
               <Ruler className="w-3.5 h-3.5" />
               <span>凹版 / 柔印 0.15 mm 套印公差</span>
             </span>
-            <span>{misreg ? "建议转 K100 单黑" : "✓ 印前安全"}</span>
+            <span>{misreg ? "建议改为纯黑单色印" : "✓ 印前安全"}</span>
           </div>
         </div>
       </div>
@@ -905,7 +905,7 @@ export const PrepressPlateLab: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-accent)" }}>
             <Layers className="w-4 h-4" />
-            <span>FULLLABEL 3D 印前分色透视</span>
+            <span>印前四层分色透视</span>
           </div>
           <button
             type="button"

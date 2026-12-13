@@ -3,12 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>食标尺 NutriLint — 食品标签国标合规与印前编译桌面工作台</title>
+    <title>食标尺 NutriLint — 食品标签合规审核与印前终稿软件</title>
     <meta
       name="description"
-      content="发印之前，看清每一毫米。食标尺 V1.0 桌面离线买断版覆盖 GB 7718-2025、GB 28050-2025、GB 2760-2024 等六大现行国标，支持 FullLabel 全标签 PDF/X-1a 印前编译、AI/CDR 直连桥与 35 项 CLI/MCP 工具。"
+      content="专为食品厂法规、品控与包装设计师打造的离线食品标签合规与印前桌面软件。覆盖 GB 7718-2025、GB 28050-2025、GB 2760-2024 与市监令 113 号，自动反算实印字高防职业打假，一键生成印刷厂可用的矢量标签终稿并回填 AI / CorelDRAW。"
     />
+    <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18191B" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="食标尺 NutriLint" />
+    <meta property="og:title" content="食标尺 NutriLint — 食品标签合规审核，直出印刷可用终稿" />
+    <meta
+      property="og:description"
+      content="自动核查配料表、营养成分表、零添加与禁用添加剂红线，反算实印字高防打假，一键放进 AI / CorelDRAW，一次买断永久离线可用。"
+    />
+    <meta property="og:image" content="/og-card.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="食标尺 NutriLint — 食品标签合规审核，直出印刷可用终稿" />
+    <meta
+      name="twitter:description"
+      content="食品厂品控与包装设计师的离线桌面软件，覆盖六大现行国标，支持接入 WorkBuddy / Codex / Claude。"
+    />
+    <meta name="twitter:image" content="/og-card.png" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
     <script>
       (function () {
         try {
@@ -28,10 +51,7 @@
     </script>
   </head>
   <body class="min-h-screen antialiased">
-    <a href="#main-content" class="nl-skip-link">跳过导航，进入主要内容</a>
-    <div id="main-content" tabindex="-1" class="outline-none">
-      <div id="root"></div>
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

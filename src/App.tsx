@@ -11,15 +11,20 @@ import {
 import { MotionCollapse } from "./components/MotionPrimitives.tsx";
 import {
   BatchCompilerRace,
-  EngineMiniGraphic,
   OpticalCaliperProof,
   PrepressPlateLab,
   RevealBlock,
   ScrollProgressHairline,
-  SpotlightPanel,
   TightInkPreflightScanner,
   TiltProofFrame,
 } from "./components/NutriLintShowcase.tsx";
+import {
+  NutriLintDesktopWindow,
+  NutriLintDownloadModal,
+  NutriLintFaq,
+  NutriLintPrivacyModal,
+  NutriLintScenarios,
+} from "./components/NutriLintUpgradeSections.tsx";
 import {
   AlertOctagon,
   ArrowRight,
@@ -29,10 +34,12 @@ import {
   KeyRound,
   Layers,
   Lock,
+  Menu,
   Ruler,
   ScanSearch,
   ShieldCheck,
   Terminal,
+  X,
 } from "lucide-react";
 
 interface QuickScreenHit {
@@ -99,42 +106,54 @@ function quickScreenText(text: string): QuickScreenResult {
 
 const ENGINE_CAPABILITIES = [
   {
-    code: "01 / RULES",
+    code: "01 / 法规核验",
     icon: ShieldCheck,
-    title: "六大现行国标确定性引擎",
-    tag: "Rust 0-I/O · GB/T 8170",
-    desc: "表 A.1 添加剂、带入原则 3.4.1(a) 与 QID 零误差核算。",
+    title: "六大现行国标逐条死算",
+    tag: "按公式精算 · 逐条给依据",
+    desc: "自动拦截禁用添加剂、违禁称谓、零添加红线与隐蔽致敏原。",
   },
   {
-    code: "02 / PREPRESS",
+    code: "02 / 印前直出",
     icon: Layers,
-    title: "单组件 + FullLabel 全标签印前编译",
-    tag: "PDF/X-1a:2001 · EPS Level 2",
-    desc: "CFF 实心字高反算 + 专色白墨版 + -0.02mm BWR 二维码。",
+    title: "直接生成印刷厂可用的矢量终稿",
+    tag: "印前标准 PDF / EPS",
+    desc: "实心字高自动反算、纯黑防重影、白墨铺底、扫码不糊码一步到位。",
   },
   {
-    code: "03 / BRIDGE",
+    code: "03 / 设计师桥接",
     icon: Cpu,
-    title: "本地 600 DPI 预检与 AI / CDR 直连桥",
-    tag: "零上传 · 一步撤销",
-    desc: "本地扫描印前 PDF，一键回填 AI / CorelDRAW 独立图层。",
+    title: "本地预检与 AI / CDR 一键回填",
+    tag: "原稿不上传 · 可一步撤销",
+    desc: "本地扫描刀版字高，改好后一键放进 Illustrator / CorelDRAW 独立图层。",
   },
   {
-    code: "04 / AGENT",
+    code: "04 / 批量制版",
     icon: Terminal,
-    title: "35 项统一 CLI + 本地 MCP 双壳",
-    tag: "自动安装 PATH · Agent 就绪",
-    desc: "桌面、终端与外部 AI Agent 共用同一套离线国标内核。",
+    title: "多口味系列一键批量出稿",
+    tag: "8 个口味 1 秒内出齐",
+    desc: "一次维护基础配方，全系列口味同步合规检查并输出印前终稿。",
   },
 ];
 
 const AGENT_TABS = [
   {
+    id: "mcp",
+    label: "接入 WorkBuddy / Codex / Claude (MCP)",
+    caption: "不用切换到新软件，也不用手动抄配方：把食标尺接入你常用的 WorkBuddy、Codex、Claude 或 Cursor，直接读取现有产品配方表与包装文件夹，自动跑完国标核验并生成标签终稿。",
+    code: "nutrilint mcp\n# 添加到 WorkBuddy / Codex / Claude 的 MCP 配置，直接复用本地配方与刀版目录",
+    simLatency: "1.9 ms · 本机直连",
+    simLines: [
+      "← 已接入本地食标尺能力：支持六大国标核验、字高反算、AI/CDR 推送",
+      '→ call audit_label({ "sku": "butter-cookie-250g" })',
+      '← { "verdict": "BLOCK", "fixable_auto": true, "scope": "全标签终稿" }',
+    ],
+  },
+  {
     id: "audit",
-    label: "国标合规核算 CLI",
-    caption: "在终端或脚本中直接执行 0-I/O 确定性六大国标核验，返回 JSON Pointer 字段定位与修约轨迹。",
+    label: "命令行国标核验 (CLI)",
+    caption: "习惯在 Codex 或终端里处理配方表？一行命令直接对本地产品文件完成六大国标核验与字高反算，无需打开界面重复录入。",
     code: "nutrilint audit-label --input ./cookie_spec.json --json\nnutrilint calc-solid-height --font source_han_sans_regular --target-mm 3.0",
-    simLatency: "4.6 ms · 0-I/O",
+    simLatency: "4.6 ms · 本机离线",
     simLines: [
       '{ "blocks": 3, "warns": 1, "rules": ["GB7718_ZERO_ADD", "GB2760_TABLE_A1", "SAMR113_ENTRUSTED"] }',
       '{ "recommended_pt": 12.11, "solid_height_mm": 3.09, "safety_margin": "+3%" }',
@@ -142,25 +161,13 @@ const AGENT_TABS = [
   },
   {
     id: "preflight",
-    label: "本地印前预检与桥接",
-    caption: "零上传检查印前 PDF 的实印字高与转曲空白页，并一键推送到当前打开的 Illustrator 文档。",
+    label: "印前预检与 AI / CDR 回填",
+    caption: "直接对现有包装刀版 PDF 查实印字高，确认无误后一键推送到当前打开的 Illustrator / CorelDRAW 独立图层。",
     code: "nutrilint preflight-pdf --file ./dieline_v3.pdf --json\nnutrilint bridge-push-illustrator --spec ./cookie_spec.json --full-label",
-    simLatency: "17 ms · local-bridge",
+    simLatency: "17 ms · 本地直连",
     simLines: [
-      "✓ Tight-Ink 600 DPI: solid_date=3.09mm, solid_text=2.06mm, .notdef=0",
-      "✓ Illustrator Bridge: embedded 1 FullLabel layer (Ctrl+Z undo ready)",
-    ],
-  },
-  {
-    id: "mcp",
-    label: "本地 MCP Server（35 项工具）",
-    caption: "对接 Claude Desktop / Cursor 等外部 Agent 客户端，把食标尺变成你的专属食品法规与印前副驾。",
-    code: "nutrilint mcp\n# 暴露 35 项本地工具：合规审计、字高反算、PDF 预检、AI/CDR 桥接等",
-    simLatency: "1.9 ms · stdio",
-    simLines: [
-      "← tools/list: 35 unified NutriLint tools ready",
-      '→ call audit_label({ "sku": "butter-cookie-250g" })',
-      '← { "verdict": "BLOCK", "fixable_auto": true, "coverage": "FullLabel" }',
+      "✓ 实印字高核验通过：生产日期 3.09mm · 正文 2.06mm · 缺字 0 处",
+      "✓ 已推送到 Illustrator 独立图层（支持 Ctrl+Z 一步撤销）",
     ],
   },
 ] as const;
@@ -169,9 +176,12 @@ type AgentTabId = (typeof AGENT_TABS)[number]["id"];
 
 export function HomePage() {
   const [activeTool, setActiveTool] = useState<"none" | "caliper" | "screener">("caliper");
-  const [agentTab, setAgentTab] = useState<AgentTabId>("audit");
+  const [agentTab, setAgentTab] = useState<AgentTabId>("mcp");
   const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
   const [simLines, setSimLines] = useState<number>(0);
+  const [downloadOpen, setDownloadOpen] = useState<boolean>(false);
+  const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const [fontPreset, setFontPreset] = useState<string>("source_han_sans_regular");
   const [targetMm, setTargetMm] = useState<number>(3.0);
@@ -229,6 +239,13 @@ export function HomePage() {
       className="min-h-screen flex flex-col"
       style={{ backgroundColor: "var(--nl-bg)", color: "var(--nl-text)" }}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-[6px] focus:text-[13px] focus:font-semibold"
+        style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
+      >
+        跳至主要内容
+      </a>
       <ScrollProgressHairline />
       <header
         className="sticky top-0 z-30 backdrop-blur-md"
@@ -245,40 +262,45 @@ export function HomePage() {
                 食标尺
               </span>
               <span
-                className="hidden sm:inline nl-mono text-[11px] tracking-[0.14em]"
+                className="hidden sm:inline nl-mono text-[11px] tracking-[0.1em]"
                 style={{ color: "var(--nl-muted)" }}
               >
-                NUTRILINT · V1.0 桌面离线版
+                NUTRILINT · 食品标签合规与印前软件
               </span>
             </div>
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-8 text-[14px] font-medium"
+            aria-label="主导航"
+            className="hidden lg:flex items-center gap-7 text-[14px] font-medium"
             style={{ color: "var(--nl-second)" }}
           >
             <a href="#case" className="hover:opacity-80 transition-opacity">
               光学卡尺
             </a>
             <a href="#engine" className="hover:opacity-80 transition-opacity">
-              核心引擎
+              核心能力
+            </a>
+            <a href="#scenarios" className="hover:opacity-80 transition-opacity">
+              适用场景
             </a>
             <a href="#toolbox" className="hover:opacity-80 transition-opacity">
               免费工具
             </a>
-            <a href="#agent" className="hover:opacity-80 transition-opacity">
-              CLI & MCP
-            </a>
             <a href="#buyout" className="hover:opacity-80 transition-opacity">
               桌面买断
             </a>
+            <a href="#faq" className="hover:opacity-80 transition-opacity">
+              常见问题
+            </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <ThemeToggle />
-            <a
-              href="#buyout"
-              className="inline-flex items-center gap-2 px-3 sm:px-5 h-[42px] rounded-[6px] text-[13.5px] font-semibold nl-press hover:opacity-90 shrink-0"
+            <button
+              type="button"
+              onClick={() => setDownloadOpen(true)}
+              className="inline-flex items-center gap-2 px-3 sm:px-5 h-[42px] rounded-[6px] text-[13.5px] font-semibold nl-press hover:opacity-90 shrink-0 cursor-pointer"
               style={{
                 backgroundColor: "var(--nl-button)",
                 color: "var(--nl-on-button)",
@@ -286,11 +308,52 @@ export function HomePage() {
             >
               <span>获取桌面离线版</span>
               <ArrowRight className="w-4 h-4" />
-            </a>
+            </button>
+            <button
+              type="button"
+              className="lg:hidden inline-flex items-center justify-center w-[42px] h-[42px] rounded-[6px] cursor-pointer"
+              style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
+              aria-label={mobileMenuOpen ? "关闭导航菜单" : "打开导航菜单"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav
+            aria-label="移动端导航"
+            className="lg:hidden px-6 py-4 flex flex-col gap-3 text-[14.5px] font-medium"
+            style={{
+              backgroundColor: "var(--nl-panel)",
+              borderTop: "1px solid var(--nl-faint)",
+              color: "var(--nl-text)",
+            }}
+          >
+            {[
+              { href: "#case", label: "光学卡尺" },
+              { href: "#engine", label: "核心能力" },
+              { href: "#scenarios", label: "适用场景" },
+              { href: "#toolbox", label: "免费工具" },
+              { href: "#buyout", label: "桌面买断" },
+              { href: "#faq", label: "常见问题" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="py-1.5"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
+      <main id="main-content">
       {/* Hero */}
       <section className="max-w-[1328px] w-full mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -300,40 +363,40 @@ export function HomePage() {
                 className="nl-mono px-2.5 py-1 rounded-[4px] font-medium"
                 style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
               >
-                V1.0 桌面离线买断版
+                食品标签合规与印前软件 · 离线桌面版
               </span>
               <span style={{ color: "var(--nl-muted)" }}>
-                GB 7718 / 28050 / 2760 · 市监令 113 号
+                依据 GB 7718 / 28050 / 2760 · 市监令 113 号
               </span>
             </div>
 
             <h1
-              className="nl-serif text-[44px] sm:text-[58px] xl:text-[66px] font-semibold leading-[1.16] tracking-[-0.02em]"
+              className="nl-serif text-[38px] sm:text-[50px] xl:text-[56px] font-semibold leading-[1.18] tracking-[-0.02em]"
               style={{ color: "var(--nl-text)" }}
             >
-              发印之前，
+              食品标签合规审核，
               <br />
-              看清每一毫米。
+              直出印刷可用终稿。
             </h1>
 
             <p className="text-[15.5px] leading-relaxed max-w-[540px]" style={{ color: "var(--nl-second)" }}>
-              六大国标核验 · 实印字高反算 · FullLabel PDF/X-1a 直出 · AI / CDR 直连。
+              专为食品厂法规、品控与包装设计师打造：自动核查配料表、营养成分表、零添加与禁用添加剂红线，反算实印字高防职业打假，一键生成标准矢量标签放进 AI / CorelDRAW。
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <a
-                href="#case"
+                href="#toolbox"
                 className="inline-flex items-center gap-2 px-6 h-[46px] rounded-[6px] text-[14px] font-semibold nl-press hover:opacity-90"
                 style={{
                   backgroundColor: "var(--nl-button)",
                   color: "var(--nl-on-button)",
                 }}
               >
-                <span>体验 4× 光学卡尺与套印模拟</span>
+                <span>免费自查食品标签</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
-                href="#buyout"
+                href="#case"
                 className="inline-flex items-center justify-center px-6 h-[46px] rounded-[6px] text-[14px] font-medium nl-press hover:opacity-85"
                 style={{
                   border: "1px solid var(--nl-line)",
@@ -341,7 +404,7 @@ export function HomePage() {
                   backgroundColor: "transparent",
                 }}
               >
-                了解离线买断授权
+                看字高实测与印前检查
               </a>
             </div>
 
@@ -350,13 +413,13 @@ export function HomePage() {
               style={{ borderTop: "1px solid var(--nl-faint)" }}
             >
               {[
-                { k: "6 大现行国标", v: "Rust 0-I/O 确定性核验" },
-                { k: "FullLabel + AI/CDR", v: "全标签直出 PDF/X-1a" },
-                { k: "35 项 CLI / MCP", v: "原生接入 AI Agent" },
-                { k: "ML-DSA-65 买断", v: "NL4- 离线激活零订阅" },
+                { k: "6 大现行国标", v: "按公式死算，绝不瞎猜" },
+                { k: "实印字高兜底", v: "游标卡尺怎么量都过线" },
+                { k: "AI / CDR 一键直连", v: "独立图层，可一步撤销" },
+                { k: "一次买断永久用", v: "断网离线可用，无年费" },
               ].map((m) => (
                 <div key={m.k}>
-                  <div className="nl-mono text-[13px] font-semibold" style={{ color: "var(--nl-text)" }}>
+                  <div className="text-[13.5px] font-semibold" style={{ color: "var(--nl-text)" }}>
                     {m.k}
                   </div>
                   <div className="text-[11.5px] mt-0.5" style={{ color: "var(--nl-muted)" }}>
@@ -386,9 +449,9 @@ export function HomePage() {
             }}
           >
             {[
-              { step: "01", title: "导入配方或刀版 PDF", tag: "600 DPI · 0 上传" },
-              { step: "02", title: "拦截六大国标红线", tag: "Rust 0-I/O" },
-              { step: "03", title: "直出印前或回填 AI / CDR", tag: "PDF/X-1a · Ctrl+Z" },
+              { step: "01", title: "导入配方或包装刀版", tag: "本地扫描 · 0 上传" },
+              { step: "02", title: "拦截六大国标红线", tag: "逐条精算 · 给出条款依据" },
+              { step: "03", title: "出印前终稿或回填 AI / CDR", tag: "印刷标准 · 一步撤销" },
             ].map((item) => (
               <div key={item.step} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -422,15 +485,15 @@ export function HomePage() {
           <div className="space-y-3">
             <div className="flex items-center gap-4 text-[13px]">
               <span className="nl-mono tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-                01 / OPTICAL CALIPER & PREPRESS LAB
+                01 / 食品标签字高与印前检查
               </span>
-              <span style={{ color: "var(--nl-muted)" }}>真实读数 / 4× 游标卡尺放大镜 · 套印重影 · 3D 分层</span>
+              <span style={{ color: "var(--nl-muted)" }}>4× 光学放大镜实测 · 防套印重影 · 印前分色</span>
             </div>
             <h2
-              className="nl-serif text-[32px] sm:text-[42px] font-semibold tracking-[-0.015em]"
+              className="nl-serif text-[28px] sm:text-[38px] font-semibold tracking-[-0.015em]"
               style={{ color: "var(--nl-text)" }}
             >
-              这 0.82 mm，肉眼很容易错过。
+              包装上设了 3.0mm 字号，印出来却被判字高不达标？
             </h2>
           </div>
 
@@ -445,8 +508,8 @@ export function HomePage() {
 
             <div className="lg:col-span-5 px-3 sm:px-5 py-4 flex flex-col justify-between gap-7">
               <div className="space-y-3.5">
-                <h3 className="text-[23px] sm:text-[25px] font-semibold tracking-tight">
-                  4× 光学卡尺直测实印墨水。
+                <h3 className="text-[21px] sm:text-[24px] font-semibold tracking-tight">
+                  按印刷实印字高反算，避开职业打假高发雷区。
                 </h3>
                 <div
                   className="inline-flex items-center gap-2.5 nl-mono text-[20px] font-medium"
@@ -498,52 +561,63 @@ export function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2.5">
               <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-                02 / CORE ENGINE & PREPRESS
+                02 / 食品标签核验与印前交付
               </div>
               <h2
-                className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                className="nl-serif text-[28px] sm:text-[38px] font-semibold tracking-[-0.015em]"
                 style={{ color: "var(--nl-text)" }}
               >
-                不止于查错，直接交付可付印的矢量终稿。
+                不止查配料与国标错漏，直接生成印刷厂可用的标签终稿。
               </h2>
             </div>
             <span className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
-              100% 本地 Rust 确定性内核 · 单款编译 17ms
+              100% 本机离线核算 · 无需上传配方与包装原稿
             </span>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
-            {ENGINE_CAPABILITIES.map((cap) => {
-              const Icon = cap.icon;
-              return (
-                <SpotlightPanel
-                  key={cap.code}
-                  className="rounded-[10px] p-6 sm:p-7 space-y-3.5"
-                  style={{
-                    backgroundColor: "var(--nl-panel)",
-                    border: "1px solid var(--nl-faint)",
-                  }}
+          <div
+            className="mt-8 divide-y"
+            style={{
+              borderTop: "1px solid var(--nl-faint)",
+              borderBottom: "1px solid var(--nl-faint)",
+              borderColor: "var(--nl-faint)",
+            }}
+          >
+            {ENGINE_CAPABILITIES.map((cap) => (
+              <div
+                key={cap.code}
+                className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline"
+                style={{ borderColor: "var(--nl-faint)" }}
+              >
+                <span
+                  className="md:col-span-2 nl-mono text-[12px] font-medium"
+                  style={{ color: "var(--nl-accent)" }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-muted)" }}>
-                      <Icon className="w-4 h-4" style={{ color: "var(--nl-accent)" }} />
-                      <span>{cap.code}</span>
-                    </span>
-                    <span
-                      className="nl-mono text-[11px] px-2.5 py-0.5 rounded-[4px]"
-                      style={{ backgroundColor: "var(--nl-well)", color: "var(--nl-second)" }}
-                    >
-                      {cap.tag}
-                    </span>
-                  </div>
-                  <EngineMiniGraphic code={cap.code} />
-                  <h3 className="text-[18px] font-semibold tracking-tight">{cap.title}</h3>
-                </SpotlightPanel>
-              );
-            })}
+                  {cap.code}
+                </span>
+                <h3 className="md:col-span-4 text-[17px] font-semibold tracking-tight">
+                  {cap.title}
+                </h3>
+                <p className="md:col-span-4 text-[13.5px]" style={{ color: "var(--nl-second)" }}>
+                  {cap.desc}
+                </p>
+                <span
+                  className="md:col-span-2 md:text-right nl-mono text-[11.5px]"
+                  style={{ color: "var(--nl-muted)" }}
+                >
+                  {cap.tag}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10">
+            <NutriLintDesktopWindow onOpenDownload={() => setDownloadOpen(true)} />
           </div>
         </RevealBlock>
       </section>
+
+      <NutriLintScenarios />
 
       {/* Free Interactive Toolbox */}
       <section
@@ -559,13 +633,13 @@ export function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
               <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-                03 / FREE LOCAL TOOLS
+                03 / 在线免费试测
               </div>
               <h2
-                className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                className="nl-serif text-[28px] sm:text-[38px] font-semibold tracking-[-0.015em]"
                 style={{ color: "var(--nl-text)" }}
               >
-                免费印前体验工具
+                免费食品标签自查工具
               </h2>
             </div>
             <span className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
@@ -945,23 +1019,170 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* CLI & MCP Dual-Shell */}
-      <section id="agent" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-20">
+      {/* V1.0 Offline Buyout Licensing */}
+      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-20 space-y-10">
         <RevealBlock>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-4 space-y-5">
+              <div className="space-y-2.5">
+                <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
+                  04 / 桌面离线买断
+                </div>
+                <h2
+                  className="nl-serif text-[34px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                  style={{ color: "var(--nl-text)" }}
+                >
+                  一次买断，本机离线终生可用。
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5 text-[13px]" style={{ color: "var(--nl-muted)" }}>
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="w-4 h-4" />
+                  <span>配方与原稿零上传</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <KeyRound className="w-4 h-4" />
+                  <span>断网离线永久激活</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <FileCheck2 className="w-4 h-4" />
+                  <span>macOS 官方签名公证</span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDownloadOpen(true)}
+                  className="inline-flex items-center gap-2 px-5 h-[44px] rounded-[6px] text-[13.5px] font-semibold cursor-pointer nl-press"
+                  style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
+                >
+                  <span>下载桌面安装包</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrivacyOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 h-[44px] rounded-[6px] text-[13px] font-medium cursor-pointer"
+                  style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
+                >
+                  查看隐私与断网说明
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div
+                className="rounded-[10px] p-4 sm:p-6"
+                style={{
+                  backgroundColor: "var(--nl-panel)",
+                  border: "1px solid var(--nl-faint)",
+                }}
+              >
+                <div className="grid grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  <span className="col-span-4 nl-mono tracking-[0.1em]">版本</span>
+                  <span className="col-span-5">核心能力与交付范围</span>
+                  <span className="col-span-3 text-right">透明价格</span>
+                </div>
+
+                <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
+                  {[
+                    {
+                      plan: "免费预检体验",
+                      scope: "六大国标核验 · 实心字高反算 · 红线快筛（内置示例配方）",
+                      mode: "¥0 · 免费使用",
+                      featured: false,
+                    },
+                    {
+                      plan: "V1.0 桌面离线买断版",
+                      scope: "全标签印前终稿 · AI/CDR 一键回填 · 多口味批量出稿 · 含 2 台设备与 1 年国标更新",
+                      mode: "¥399 一次买断",
+                      featured: true,
+                    },
+                    {
+                      plan: "包装工作室 / 企业多机",
+                      scope: "5 席位起 · 统一印前模板 · 工作流对接 · 支持对公合同与增值税专票",
+                      mode: "¥1,680 / 年起",
+                      featured: false,
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.plan}
+                      className={`grid grid-cols-12 items-center gap-2 px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
+                      style={{
+                        backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
+                        borderColor: "var(--nl-faint)",
+                      }}
+                    >
+                      {row.featured && (
+                        <span
+                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full"
+                          style={{ backgroundColor: "var(--nl-accent)" }}
+                        />
+                      )}
+                      <span className="col-span-4 text-[15.5px] font-semibold">{row.plan}</span>
+                      <span className="col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                        {row.scope}
+                      </span>
+                      <span
+                        className="col-span-3 text-right nl-mono text-[13px] font-medium"
+                        style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-text)" }}
+                      >
+                        {row.mode}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </RevealBlock>
+      </section>
+
+      {/* AI Workspace Integration (MCP & CLI) */}
+      <section className="max-w-[1328px] w-full mx-auto px-6 pb-12">
+        <details
+          id="agent"
+          open
+          className="rounded-[10px] overflow-hidden"
+          style={{
+            backgroundColor: "var(--nl-panel)",
+            border: "1px solid var(--nl-faint)",
+          }}
+        >
+          <summary
+            className="px-6 py-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none select-none text-[13.5px]"
+            style={{ color: "var(--nl-second)" }}
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                className="nl-mono text-[11px] px-2.5 py-0.5 rounded-[4px] font-medium"
+                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
+              >
+                接入你常用的 AI 工具
+              </span>
+              <span>支持接入 WorkBuddy、Codex、Claude、Cursor（MCP / CLI），不用换软件，复用原有配方表直接出标签</span>
+            </div>
+            <span className="nl-mono text-[11.5px]" style={{ color: "var(--nl-muted)" }}>
+              收起 / 展开
+            </span>
+          </summary>
+
           <div
-            className="rounded-[12px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-            style={{
-              backgroundColor: "var(--nl-panel)",
-              border: "1px solid var(--nl-faint)",
-            }}
+            className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            style={{ borderTop: "1px solid var(--nl-faint)" }}
           >
             <div className="lg:col-span-5 space-y-4">
               <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
-                04 / CLI + MCP DUAL-SHELL
+                免切换环境 · 复用现有配方与刀版
               </div>
-              <h2 className="nl-serif text-[28px] sm:text-[34px] font-semibold leading-snug">
-                35 项统一工具，桌面与 Agent 同核。
-              </h2>
+              <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug">
+                接入 WorkBuddy / Codex，直接拿手头配方表出标签终稿。
+              </h3>
+              <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                {currentAgent.caption}
+              </p>
               <div className="flex flex-wrap gap-2 pt-2">
                 {AGENT_TABS.map((tab) => (
                   <button
@@ -1047,111 +1268,10 @@ export function HomePage() {
               )}
             </div>
           </div>
-        </RevealBlock>
+        </details>
       </section>
 
-      {/* V1.0 Offline Buyout Licensing */}
-      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20">
-        <RevealBlock>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-4 space-y-5">
-              <div className="space-y-2.5">
-                <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
-                  05 / V1.0 OFFLINE BUYOUT
-                </div>
-                <h2
-                  className="nl-serif text-[34px] sm:text-[40px] font-semibold tracking-[-0.015em]"
-                  style={{ color: "var(--nl-text)" }}
-                >
-                  一次买断，本机离线终生可用。
-                </h2>
-              </div>
-
-
-
-              <div className="flex flex-wrap items-center gap-5 text-[13px]" style={{ color: "var(--nl-muted)" }}>
-                <span className="inline-flex items-center gap-2">
-                  <Lock className="w-4 h-4" />
-                  <span>原稿零上传</span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <KeyRound className="w-4 h-4" />
-                  <span>NL4- 离线验签</span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <FileCheck2 className="w-4 h-4" />
-                  <span>macOS 签名公证</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-8">
-              <div
-                className="rounded-[10px] p-4 sm:p-6"
-                style={{
-                  backgroundColor: "var(--nl-panel)",
-                  border: "1px solid var(--nl-faint)",
-                }}
-              >
-                <div className="grid grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                  <span className="col-span-4 nl-mono tracking-[0.1em]">EDITION</span>
-                  <span className="col-span-5">核心能力与交付范围</span>
-                  <span className="col-span-3 text-right">授权模式</span>
-                </div>
-
-                <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
-                  {[
-                    {
-                      plan: "免费预检体验",
-                      scope: "六大国标核验 · 实心字高反算 · 红线快筛",
-                      mode: "免费使用",
-                      featured: false,
-                    },
-                    {
-                      plan: "V1.0 桌面离线买断版",
-                      scope: "FullLabel PDF/X-1a · AI/CDR 桥 · 8 口味批量 · 35 项 CLI/MCP",
-                      mode: "一次买断 · NL4- 离线码",
-                      featured: true,
-                    },
-                    {
-                      plan: "包装工作室 / 企业多机",
-                      scope: "多席位离线码 · 统一印前模板 · 工作流对接",
-                      mode: "按席位买断",
-                      featured: false,
-                    },
-                  ].map((row) => (
-                    <div
-                      key={row.plan}
-                      className={`grid grid-cols-12 items-center gap-2 px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
-                      style={{
-                        backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
-                        borderColor: "var(--nl-faint)",
-                      }}
-                    >
-                      {row.featured && (
-                        <span
-                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full"
-                          style={{ backgroundColor: "var(--nl-accent)" }}
-                        />
-                      )}
-                      <span className="col-span-4 text-[15.5px] font-semibold">{row.plan}</span>
-                      <span className="col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                        {row.scope}
-                      </span>
-                      <span
-                        className="col-span-3 text-right nl-mono text-[13px] font-medium"
-                        style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-text)" }}
-                      >
-                        {row.mode}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </RevealBlock>
-      </section>
+      <NutriLintFaq />
 
       {/* Closing CTA */}
       <section className="max-w-[1328px] w-full mx-auto px-6 pb-16">
@@ -1163,23 +1283,37 @@ export function HomePage() {
           }}
         >
           <div>
-            <h2 className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]">
-              开工之前，先过一尺。
+            <h2 className="nl-serif text-[26px] sm:text-[34px] font-semibold tracking-[-0.015em]">
+              食品包装发印前，先用食标尺把关国标与字高。
             </h2>
           </div>
-          <a
-            href="#toolbox"
-            className="inline-flex items-center gap-2 px-6 h-[46px] rounded-[6px] text-[14px] font-semibold shrink-0 transition-opacity hover:opacity-90"
-            style={{
-              backgroundColor: "var(--nl-button)",
-              color: "var(--nl-on-button)",
-            }}
-          >
-            <span>立即免费试测</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDownloadOpen(true)}
+              className="inline-flex items-center gap-2 px-6 h-[46px] rounded-[6px] text-[14px] font-semibold cursor-pointer nl-press hover:opacity-90"
+              style={{
+                backgroundColor: "var(--nl-button)",
+                color: "var(--nl-on-button)",
+              }}
+            >
+              <span>下载桌面离线版</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <a
+              href="#toolbox"
+              className="inline-flex items-center justify-center px-5 h-[46px] rounded-[6px] text-[14px] font-medium hover:opacity-85"
+              style={{
+                border: "1px solid var(--nl-line)",
+                color: "var(--nl-text)",
+              }}
+            >
+              在线免费试测
+            </a>
+          </div>
         </div>
       </section>
+      </main>
 
       <footer className="max-w-[1328px] w-full mx-auto px-6 pb-10">
         <div
@@ -1189,26 +1323,41 @@ export function HomePage() {
             color: "var(--nl-muted)",
           }}
         >
-          <span className="nl-mono tracking-[0.12em]">NUTRILINT · V1.0 OFFLINE EDITION</span>
-          <div className="flex flex-wrap items-center gap-6">
+          <span className="nl-mono tracking-[0.06em]">
+            食标尺 NUTRILINT · v1.0.0 · 已同步 2026 六大现行国标 · macOS 13+ / Windows 10+
+          </span>
+          <div className="flex flex-wrap items-center gap-5">
             <a href="#case" className="hover:opacity-80">
               光学卡尺
             </a>
             <a href="#engine" className="hover:opacity-80">
-              核心引擎
+              核心能力
+            </a>
+            <a href="#scenarios" className="hover:opacity-80">
+              适用场景
             </a>
             <a href="#toolbox" className="hover:opacity-80">
               免费工具
             </a>
-            <a href="#agent" className="hover:opacity-80">
-              CLI & MCP
-            </a>
             <a href="#buyout" className="hover:opacity-80">
               桌面买断
             </a>
+            <a href="#faq" className="hover:opacity-80">
+              常见问题
+            </a>
+            <button
+              type="button"
+              onClick={() => setPrivacyOpen(true)}
+              className="hover:opacity-80 cursor-pointer"
+            >
+              隐私与断网说明
+            </button>
           </div>
         </div>
       </footer>
+
+      <NutriLintDownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
+      <NutriLintPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>
   );
 }

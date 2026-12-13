@@ -1,5 +1,7 @@
 /* 食标尺 NutriLint · v10 朱砂校样室｜明暗双主题 (Night 夜校 / Day 日校) */
 /* Strict hairline rules, editorial Noto Serif SC + Noto Sans SC + Noto Sans Mono, immutable proof paper */
+/* 颜色令牌与产品端 nutrilint/packages/design-tokens/src/tokens.css 保持同值：
+   主按钮是墨色、朱砂只做强调与印章、琥珀表示「需确认」。改一处请同步另一处。 */
 
 :root,
 [data-theme="night"] {
@@ -10,17 +12,20 @@
   --nl-level: #2D2F33;
   --nl-line: #41444A;
   --nl-faint: #323439;
+  --nl-control-line: #80858F;
   --nl-text: #F3F4F5;
   --nl-second: #C6C9CE;
   --nl-muted: #A6ABB2;
   --nl-accent: #FF896E;
-  --nl-button: #FF896E;
-  --nl-on-button: #261714;
+  --nl-button: #F3F4F5;
+  --nl-on-button: #18191B;
   --nl-wash: #392727;
   --nl-ok: #9BC8BA;
   --nl-ok-wash: rgba(155, 200, 186, 0.12);
-  --nl-warn: #B6C5E4;
-  --nl-warn-wash: rgba(182, 197, 228, 0.12);
+  --nl-warn: #F0B44C;
+  --nl-warn-wash: rgba(240, 180, 76, 0.13);
+  --nl-danger-fg: #FFB29F;
+  --nl-warn-fg: #F7CA74;
 
   /* Proof Paper (immutable physical substrate across Night & Day) */
   --nl-paper: #FAFAFB;
@@ -46,8 +51,8 @@
   --nl-warn-bg: var(--nl-warn-wash);
   --nl-pass-emerald: var(--nl-ok);
   --nl-pass-bg: var(--nl-ok-wash);
-  --nl-eng-blue: var(--nl-warn);
-  --nl-eng-blue-bg: var(--nl-warn-wash);
+  --nl-eng-blue: #8FB3E8;
+  --nl-eng-blue-bg: rgba(143, 179, 232, 0.12);
 
   /* Typography.
      The first family of each stack resolves to the self-hosted next/font face when the
@@ -64,19 +69,24 @@
   --nl-panel: #FFFFFF;
   --nl-well: #E4E6E9;
   --nl-level: #E9EBED;
-  --nl-line: #C5C9CF;
+  --nl-line: #B4B9C0;
   --nl-faint: #DBDDE1;
+  --nl-control-line: #747A83;
   --nl-text: #1B1D20;
   --nl-second: #40454B;
   --nl-muted: #59616B;
   --nl-accent: #AA3E2D;
-  --nl-button: #A83A2A;
+  --nl-button: #1B1D20;
   --nl-on-button: #FFFFFF;
   --nl-wash: #F8E9E8;
   --nl-ok: #376453;
   --nl-ok-wash: rgba(55, 100, 83, 0.10);
-  --nl-warn: #4C5C80;
-  --nl-warn-wash: rgba(76, 92, 128, 0.10);
+  --nl-warn: #8A5608;
+  --nl-warn-wash: rgba(138, 86, 8, 0.10);
+  --nl-danger-fg: #962F20;
+  --nl-warn-fg: #754800;
+  --nl-eng-blue: #2B5A8C;
+  --nl-eng-blue-bg: rgba(43, 90, 140, 0.08);
 
   /* Proof Paper */
   --nl-paper: #FAFAFB;
@@ -118,7 +128,7 @@
 }
 
 .nl-drafting-grid-dark {
-  background-color: #101113;
+  background-color: var(--nl-well);
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
