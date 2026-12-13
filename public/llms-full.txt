@@ -47,7 +47,7 @@
 ## 系统要求
 - 支持平台：macOS 13+（Apple Silicon M1–M4 / Intel，Apple 官方公证签名）、Windows 10 / 11（64 位）
 - 设计软件支持：Adobe Illustrator（CC 2019+）、Windows 版 CorelDRAW（2019+）；不装设计软件也可独立导出标准 PDF / EPS 终稿
-- 当前版本：v1.0.0（安装包约 48 MB）
+- 计划首发版本：v1.0.0（安装包尚未发布，大小待定）
 
 ## 常见问题（FAQ）
 1. **电脑彻底断网能用吗？配方表和包装原稿会上传云端吗？**

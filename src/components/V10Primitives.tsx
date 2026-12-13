@@ -43,28 +43,34 @@ export function useNutriLintTheme(defaultTheme: NutriLintTheme = "night") {
   return { theme, setTheme, toggleTheme };
 }
 
-/** 朱文尺印 — v10 Vermilion Seal Mark */
+/** 宣纸 × 尺框 — NutriLint Geometric Seal Mark */
 export const BrandSeal: React.FC<{ size?: number; className?: string }> = ({
   size = 34,
   className = "",
 }) => (
-  <span
-    className={`inline-flex items-center justify-center shrink-0 select-none ${className}`}
-    style={{
-      width: size,
-      height: size,
-      borderRadius: Math.max(5, Math.round(size * 0.18)),
-      backgroundColor: "var(--nl-seal)",
-      color: "var(--nl-ivory)",
-      fontFamily: "var(--nl-font-serif)",
-      fontSize: Math.round(size * 0.56),
-      fontWeight: 600,
-      lineHeight: 1,
-    }}
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 88 88"
+    fill="none"
+    className={`inline-block shrink-0 select-none ${className}`}
     aria-hidden="true"
   >
-    尺
-  </span>
+    <rect
+      x="0.75"
+      y="0.75"
+      width="86.5"
+      height="86.5"
+      rx="20"
+      fill="#F5F1E6"
+      stroke="#DFD8C8"
+      strokeWidth="1.5"
+    />
+    <path d="M16 24H24V64H64V72H16V24Z" fill="#A63426" />
+    <rect x="32" y="32" width="24" height="8" fill="#A63426" />
+    <rect x="32" y="48" width="24" height="8" fill="#A63426" />
+    <rect x="64" y="16" width="8" height="8" fill="#1C1917" />
+  </svg>
 );
 
 /** ◐ 外观 — Night (夜校) / Day (日校) Dual-Theme Toggle */
@@ -328,40 +334,7 @@ export const PackagingBoxMockup: React.FC<{
 };
 
 /** 展开刀版 · 标签定位卡片 — Landing Page Hero Right Visual */
-export const PackagingDielineCard: React.FC = () => (
-  <div
-    className="rounded-[10px] p-5 flex flex-col gap-4"
-    style={{
-      backgroundColor: "var(--nl-well)",
-      border: "1px solid var(--nl-faint)",
-    }}
-  >
-    <div
-      className="flex items-center gap-3 nl-mono text-[11px] tracking-[0.14em]"
-      style={{ color: "var(--nl-muted)" }}
-    >
-      <span>FIG. 02</span>
-      <span>/</span>
-      <span>DIELINE</span>
-    </div>
-
-    {/* Paper Dieline Stage */}
-    <div
-      className="relative rounded-[4px] p-5 flex items-center justify-center overflow-hidden"
-      style={{ backgroundColor: "var(--nl-paper)" }}
-    >
-      {/* Registration crop marks */}
-      <span className="absolute top-3 left-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
-      <span className="absolute top-3 right-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
-      <span className="absolute bottom-3 left-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
-      <span className="absolute bottom-3 right-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
-
-      <svg
-        viewBox="0 0 560 350"
-        className="w-full max-w-[520px] h-auto block select-none"
-        role="img"
-        aria-label="包装展开刀版图，背标位于右侧面板"
-      >
+export const DielineArtwork = ({corrected = false}: {corrected?: boolean}) => (
         <g transform="rotate(-5 280 175)">
           {/* Left Side Panel */}
           <rect x="64" y="74" width="60" height="196" fill="#DDE1E7" stroke="#A8B0BA" strokeWidth="1" strokeDasharray="4 3" />
@@ -430,11 +403,49 @@ export const PackagingDielineCard: React.FC = () => (
             ))}
           </g>
 
+          <text x="340" y="219" fill="#202226" fontSize={corrected ? 9.3 : 6.6} fontFamily="var(--nl-font-sans)">净含量 250 g</text>
           {/* Red Callout Target */}
           <circle cx="436" cy="218" r="4" fill="#FFFFFF" stroke="#AB3C2B" strokeWidth="2" />
           <polyline points="440,218 492,218 492,276 456,276" fill="none" stroke="#AB3C2B" strokeWidth="1.6" />
           <text x="454" y="292" fill="#202226" style={{ fontFamily: "var(--nl-font-mono)", fontSize: "9.5px", fontWeight: 600 }}>NL / 024</text>
         </g>
+);
+
+export const PackagingDielineCard: React.FC = () => (
+  <div
+    className="rounded-[10px] p-5 flex flex-col gap-4"
+    style={{
+      backgroundColor: "var(--nl-well)",
+      border: "1px solid var(--nl-faint)",
+    }}
+  >
+    <div
+      className="flex items-center gap-3 nl-mono text-[11px] tracking-[0.14em]"
+      style={{ color: "var(--nl-muted)" }}
+    >
+      <span>FIG. 02</span>
+      <span>/</span>
+      <span>DIELINE</span>
+    </div>
+
+    {/* Paper Dieline Stage */}
+    <div
+      className="relative rounded-[4px] p-5 flex items-center justify-center overflow-hidden"
+      style={{ backgroundColor: "var(--nl-paper)" }}
+    >
+      {/* Registration crop marks */}
+      <span className="absolute top-3 left-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
+      <span className="absolute top-3 right-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
+      <span className="absolute bottom-3 left-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
+      <span className="absolute bottom-3 right-3 text-[#ADB2B9] nl-mono text-xs leading-none">+</span>
+
+      <svg
+        viewBox="0 0 560 350"
+        className="w-full max-w-[520px] h-auto block select-none"
+        role="img"
+        aria-label="包装展开刀版图，背标位于右侧面板"
+      >
+        <DielineArtwork />
       </svg>
     </div>
 

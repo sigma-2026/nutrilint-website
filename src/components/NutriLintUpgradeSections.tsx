@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import {releaseSignup} from "../lib/releaseSignup";
+import React, { useState, useEffect, useRef } from "react";
 import { ArrowRight, ShieldCheck, X } from "lucide-react";
 
 const SCENARIOS = [
@@ -6,7 +7,7 @@ const SCENARIOS = [
     id: "qa",
     tab: "食品厂法规与品控",
     kicker: "品控审核 · 发印前最后一道防线",
-    title: "六大现行国标逐条死算，发印前把打假风险清零。",
+    title: "发印前先把待复核的条目标出来。",
     desc: "面对新品上市与年度换标，输入配方表或导入现有包装刀版，立即拦截 GB 7718-2025 零添加红线、GB 2760-2024 烘焙禁用添加剂、市监令 113 号委托称谓与隐蔽致敏原，每条结论附带精确国标条款。",
     metrics: [
       { label: "单款标签合规审核耗时", value: "从 2 小时缩至 3 分钟" },
@@ -31,7 +32,7 @@ const SCENARIOS = [
     tab: "代工厂与品牌方",
     kicker: "委托生产 · 规避 12.1 违禁称谓与高额索赔",
     title: "统一规范委托方 / 受托方标示，批量管好几十个 SKU。",
-    desc: "市监令 113 号施行后，“监制”“总经销”“荣誉出品”成为职业打假重灾区。食标尺自动核查委托双方的名称、地址、生产许可证编号排版规范，一次买断即可长期离线管理全线产品包装。",
+    desc: "委托加工、贴牌生产时，先明确双方身份和适用标示要求。食标尺自动核查委托双方的名称、地址、生产许可证编号排版规范，一次买断即可长期离线管理全线产品包装。",
     metrics: [
       { label: "违禁称谓自动拦截", value: "市监令 113 号专项检查" },
       { label: "企业多机与对公支持", value: "支持合同、专票与多席位" },
@@ -46,7 +47,7 @@ const FAQS = [
     a: "可以彻底断网使用。食标尺是纯本机离线桌面软件，所有配方比例、营养检测数据、刀版原稿都在你自己的电脑里计算，0 KB 传到外部服务器，连激活授权也是离线验证的。",
   },
   {
-    q: "为什么在 AI / CorelDRAW 里设了 3.0mm 字号，印出来还会被职业打假判不达标？",
+    q: "为什么字框设为 3.0 mm，墨迹高度会不同？",
     a: "设计软件显示的字号是“字框高度”，不是油墨实际印出来的“实心字高”。常见黑体/宋体标称 3.0mm，印出来用游标卡尺一量往往只有 2.18mm。食标尺会根据字体实心系数反算安全字号，并自动预留 +3% 印前冗余。",
   },
   {
@@ -59,7 +60,7 @@ const FAQS = [
   },
   {
     q: "以后国家标准更新了，买断版还能升级规则库吗？",
-    a: "V1.0 离线买断版已同步 2026 现行六大国标（GB 7718-2025、GB 28050-2025、GB 2760-2024、市监令 113 号等），并免费包含 1 年内全部法规规则库更新与小版本升级；满 1 年后旧版本依然永久离线可用。",
+    a: "V1.0 的规则范围包含标签与添加剂标准及标识规定（GB 7718-2025、GB 28050-2025、GB 2760-2024、市监令 113 号等），并免费包含 1 年内全部法规规则库更新与小版本升级；满 1 年后旧版本依然永久离线可用。",
   },
   {
     q: "支持几台电脑使用？企业采购可以走对公和开增值税发票吗？",
@@ -72,23 +73,23 @@ const DOWNLOAD_PKGS = [
     id: "mac-arm",
     label: "macOS · Apple Silicon（M1 / M2 / M3 / M4）",
     file: "NutriLint-1.0.0-aarch64.dmg",
-    size: "48.2 MB",
-    req: "macOS 13.0 及以上 · Apple 官方公证签名",
+    size: "待发布",
+    req: "macOS 13.0 及以上",
     cmd: "shasum -a 256 NutriLint-1.0.0-aarch64.dmg",
   },
   {
     id: "mac-x64",
     label: "macOS · Intel 芯片（x86_64）",
     file: "NutriLint-1.0.0-x64.dmg",
-    size: "50.6 MB",
-    req: "macOS 13.0 及以上 · Apple 官方公证签名",
+    size: "待发布",
+    req: "macOS 13.0 及以上",
     cmd: "shasum -a 256 NutriLint-1.0.0-x64.dmg",
   },
   {
     id: "win-x64",
     label: "Windows 10 / 11（64 位安装包）",
     file: "NutriLint-1.0.0-x64-setup.exe",
-    size: "44.9 MB",
+    size: "待发布",
     req: "Windows 10 / 11 64-bit · 支持 AI & CorelDRAW 直连",
     cmd: "certutil -hashfile NutriLint-1.0.0-x64-setup.exe SHA256",
   },
@@ -195,13 +196,13 @@ export const NutriLintDesktopWindow: React.FC<{ onOpenDownload: () => void }> = 
     >
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
         <span>
-          <strong style={{ color: "var(--nl-text)" }}>系统支持：</strong>macOS 13+（Apple Silicon / Intel）· Windows 10/11
+          <strong style={{ color: "var(--nl-text)" }}>系统支持：</strong>Windows 10/11（支持 AI & CDR）· macOS 13+
         </span>
         <span>
-          <strong style={{ color: "var(--nl-text)" }}>当前版本：</strong>v1.0.0（约 48 MB）
+          <strong style={{ color: "var(--nl-text)" }}>当前状态：</strong>v1.0 准备中，尚未开放下载
         </span>
         <span>
-          <strong style={{ color: "var(--nl-text)" }}>法规库时效：</strong>已同步 2026 六大现行国标
+          <strong style={{ color: "var(--nl-text)" }}>法规库时效：</strong>按适用标准版本、实施日期与食品类别复核
         </span>
       </div>
       <button
@@ -210,7 +211,7 @@ export const NutriLintDesktopWindow: React.FC<{ onOpenDownload: () => void }> = 
         className="inline-flex items-center gap-1.5 font-medium cursor-pointer hover:opacity-80"
         style={{ color: "var(--nl-accent)" }}
       >
-        <span>下载安装包与 SHA-256 校验</span>
+        <span>查看桌面版进度</span>
         <ArrowRight className="w-3.5 h-3.5" />
       </button>
     </div>
@@ -303,55 +304,6 @@ export const NutriLintFaq: React.FC = () => {
 
   return (
     <>
-      <section id="compare" className="max-w-[1328px] w-full mx-auto px-6 pb-16 space-y-6" aria-labelledby="nl-compare-heading">
-        <div className="space-y-2">
-          <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-            方案对比
-          </div>
-          <h2
-            id="nl-compare-heading"
-            className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]"
-            style={{ color: "var(--nl-text)" }}
-          >
-            相比人工翻国标与在线审标网站，食标尺把法规核验与印前终稿一次打通。
-          </h2>
-        </div>
-
-        <div
-          className="rounded-[10px] overflow-x-auto"
-          style={{ backgroundColor: "var(--nl-panel)", border: "1px solid var(--nl-faint)" }}
-        >
-          <table className="w-full text-left border-collapse text-[13.5px]">
-            <thead>
-              <tr style={{ borderBottom: "1px solid var(--nl-faint)" }}>
-                <th className="py-3.5 px-4 font-semibold">核心维度</th>
-                <th className="py-3.5 px-4 font-semibold">人工翻国标 + AI 手排</th>
-                <th className="py-3.5 px-4 font-semibold">在线云端审标网站</th>
-                <th className="py-3.5 px-4 font-bold" style={{ color: "var(--nl-accent)" }}>
-                  食标尺 NutriLint（离线桌面买断版）
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["配方与刀版保密性", "本地保存，外包协作易泄露", "必须上传配方与原稿到云端", "100% 本机离线核算，配方与刀版 0 KB 外传"],
-                ["字高实印防打假", "按字框设 3.0mm，实印常缩水至 2.18mm", "仅审文字，不校验印刷实印字高", "按实心系数反算安全字号 + 3% 冗余，卡尺必过线"],
-                ["国标核验确定性", "人工易漏查新国标与隐蔽致敏原", "部分依赖通用 AI，易出现法规幻觉", "2026 六大现行国标逐条公式死算，零幻觉"],
-                ["印前与设计衔接", "审完还要手动改回 AI / CorelDRAW", "仅出文字报告，不出印前稿", "直出矢量终稿，一键回填 AI / CDR 独立图层"],
-                ["收费与授权方式", "返工或包材报废动辄损失数万元", "按次 / 按款 / 按年持续收费", "¥399 一次买断永久离线可用（含 2 台设备）"],
-              ].map(([dim, manual, online, nl]) => (
-                <tr key={dim} style={{ borderBottom: "1px solid var(--nl-faint)" }}>
-                  <td className="py-3.5 px-4 font-semibold">{dim}</td>
-                  <td className="py-3.5 px-4" style={{ color: "var(--nl-muted)" }}>{manual}</td>
-                  <td className="py-3.5 px-4" style={{ color: "var(--nl-muted)" }}>{online}</td>
-                  <td className="py-3.5 px-4 font-semibold">{nl}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <section id="faq" className="max-w-[1328px] w-full mx-auto px-6 pb-16 space-y-6">
       <div className="space-y-2">
         <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
@@ -410,10 +362,26 @@ export const NutriLintDownloadModal: React.FC<{
   open: boolean;
   onClose: () => void;
 }> = ({ open, onClose }) => {
-  const [selectedId, setSelectedId] = useState<(typeof DOWNLOAD_PKGS)[number]["id"]>("mac-arm");
-  const [triggered, setTriggered] = useState(false);
+  const [selectedId, setSelectedId] = useState<(typeof DOWNLOAD_PKGS)[number]["id"]>("win-x64");
   const [copied, setCopied] = useState(false);
 
+  const panel=useRef<HTMLDivElement>(null);
+  const close=useRef(onClose);close.current=onClose;
+  useEffect(()=>{
+    if(!open)return;
+    const prev=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    const old=document.body.style.overflow;document.body.style.overflow="hidden";
+    const controls=()=>Array.from(panel.current?.querySelectorAll<HTMLElement>("button,a[href],summary")??[]).filter(el=>el.getClientRects().length);
+    controls()[0]?.focus();
+    function key(e:KeyboardEvent){
+      if(e.key==="Escape"){close.current();return}
+      const nodes=controls(); if(e.key!=="Tab"||!nodes.length)return;
+      if(e.shiftKey && document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1)?.focus()}
+      else if(!e.shiftKey && document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0].focus()}
+    }
+    document.addEventListener("keydown",key);
+    return ()=>{document.removeEventListener("keydown",key);document.body.style.overflow=old;prev?.focus({preventScroll:true})};
+  },[open]);
   if (!open) return null;
   const pkg = DOWNLOAD_PKGS.find((p) => p.id === selectedId) ?? DOWNLOAD_PKGS[0];
 
@@ -424,13 +392,14 @@ export const NutriLintDownloadModal: React.FC<{
     });
   };
 
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)" }}
       role="dialog"
       aria-modal="true"
-      aria-label="下载食标尺桌面离线版"
+      aria-label="食标尺桌面版发布进度" ref={panel}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -446,13 +415,16 @@ export const NutriLintDownloadModal: React.FC<{
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="nl-mono text-[11px]" style={{ color: "var(--nl-accent)" }}>
-              DESKTOP V1.0.0 · 离线桌面版
+              DESKTOP V1.0.0 · 即将开放下载
             </div>
-            <h3 className="nl-serif text-[24px] font-semibold mt-1">下载食标尺桌面离线安装包</h3>
+            <h3 className="nl-serif text-[24px] font-semibold mt-1">食标尺桌面版发布进度</h3>
+            <p className="text-[13px] mt-1" style={{ color: "var(--nl-second)" }}>
+              v1.0.0 正式安装包正在做打包与签名公证，尚未提供下载。可查看系统要求，或先试用免费的网页工具。
+            </p>
           </div>
           <button
             type="button"
-            aria-label="关闭下载弹窗"
+            aria-label="关闭发布进度"
             onClick={onClose}
             className="p-1.5 rounded-[6px] cursor-pointer"
             style={{ border: "1px solid var(--nl-line)", color: "var(--nl-second)" }}
@@ -472,7 +444,6 @@ export const NutriLintDownloadModal: React.FC<{
                 aria-checked={active}
                 onClick={() => {
                   setSelectedId(item.id);
-                  setTriggered(false);
                   setCopied(false);
                 }}
                 className="w-full px-4 py-3 rounded-[8px] text-left flex items-center justify-between gap-3 cursor-pointer"
@@ -495,43 +466,34 @@ export const NutriLintDownloadModal: React.FC<{
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setTriggered(true)}
-            className="inline-flex items-center gap-2 px-5 h-[44px] rounded-[6px] text-[13.5px] font-semibold cursor-pointer nl-press"
-            style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
-          >
-            <span>下载 {pkg.file}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-2 px-4 h-[44px] rounded-[6px] text-[13px] font-medium cursor-pointer"
-            style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
-          >
-            {copied ? "已复制 SHA-256 校验命令" : "复制 SHA-256 校验命令"}
-          </button>
+        <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap",marginBlock:16}}>
+          <a href="#toolbox" onClick={onClose} className="font-semibold underline">先在本页试算字高与配料 →</a>
+          {releaseSignup && <a href={releaseSignup} target="_blank" rel="noopener noreferrer">订阅首发通知 ↗</a>}
         </div>
-
-        {triggered && (
-          <div
-            className="p-4 rounded-[8px] space-y-1.5 text-[12.5px]"
-            style={{ backgroundColor: "var(--nl-well)", border: "1px solid var(--nl-line)" }}
-            role="status"
-          >
-            <div className="font-semibold" style={{ color: "var(--nl-text)" }}>
-              {pkg.file} 尚未开放下载
+        <details
+          className="rounded-[8px] px-4 py-3 text-[12px]"
+          style={{ backgroundColor: "var(--nl-well)", border: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
+        >
+          <summary className="cursor-pointer font-medium" style={{ color: "var(--nl-second)" }}>
+            安全签名与进阶校验说明（Apple 公证 / Windows 签名 / SHA-256）
+          </summary>
+          <div className="mt-2.5 space-y-2">
+            <p>正式安装包均经苹果公证（macOS）与代码签名（Windows），支持断网运行。如需人工核对完整性，发布后可运行：</p>
+            <div className="flex items-center justify-between gap-2">
+              <code className="block nl-mono text-[11px] p-2 rounded bg-black/20 overflow-x-auto flex-1">
+                {pkg.cmd}
+              </code>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="px-3 py-1.5 rounded-[4px] text-[11.5px] cursor-pointer shrink-0"
+                style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
+              >
+                {copied ? "已复制" : "复制"}
+              </button>
             </div>
-            <div style={{ color: "var(--nl-second)" }}>
-              正式发布时，这里会给出下载链接和与安装包逐一对应的 SHA-256 校验值；届时可在终端运行以下命令校验文件完整性：
-            </div>
-            <code className="block nl-mono text-[11.5px] p-2 rounded bg-black/20 overflow-x-auto">
-              {pkg.cmd}
-            </code>
           </div>
-        )}
+        </details>
 
         <div
           className="pt-4 text-[12.5px] flex items-start gap-2.5"
@@ -539,7 +501,7 @@ export const NutriLintDownloadModal: React.FC<{
         >
           <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--nl-ok)" }} />
           <span>
-            免费体验版内置示例配方，安装即用无需注册账号；商业买断版（¥399，含 2 台设备）在软件内输入离线激活码即可解锁全量印前导出与 AI / CDR 直连。
+            免费体验版内置示例配方，安装即用无需注册账号；商业买断版（¥399，含 2 台设备与 1 年国标免费更新，期满旧版永久离线可用）在软件内输入离线激活码即可解锁全量印前导出与 AI / CDR 直连。
           </span>
         </div>
       </div>

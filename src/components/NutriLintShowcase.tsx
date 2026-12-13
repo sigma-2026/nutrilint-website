@@ -876,7 +876,7 @@ export const PrepressPlateLab: React.FC = () => {
           }}
         >
           <div className="flex items-center justify-between text-[11px] nl-mono" style={{ color: "var(--nl-paper-sub)" }}>
-            <span>6pt 微小配料表印前实拍模拟</span>
+            <span>6 pt 配料表 · 印前模拟</span>
             <span style={{ color: misreg ? "#963E2B" : "#376453", fontWeight: 700 }}>
               {misreg ? "四色混印 · 轻微错位就发虚糊字" : "纯黑单色印 · 6pt 小字依然锐利"}
             </span>
@@ -922,13 +922,14 @@ export const PrepressPlateLab: React.FC = () => {
         </div>
 
         {/* Interactive Plate Channel Toggles */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="nl-channel-toggles flex flex-wrap gap-1.5" role="group" aria-label="印刷图层">
           {PREPRESS_LAYERS.map((l) => {
             const on = activeChannels[l.key];
             return (
               <button
                 key={l.key}
                 type="button"
+                aria-pressed={on}
                 onClick={() => toggleChannel(l.key)}
                 className="nl-mono text-[10.5px] px-2.5 py-1 rounded-[4px] cursor-pointer transition-opacity"
                 style={{

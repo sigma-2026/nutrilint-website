@@ -1,0 +1,228 @@
+@media (max-width: 700px) {
+  :root {
+    --nl-gutter: clamp(20px, 5.8vw, 32px);
+    --nl-chapter-gap: clamp(48px, 13vw, 76px);
+  }
+  .nl-pressroom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 34px var(--nl-gutter) 34px;
+  }
+  .nl-press-head {
+    display: contents;
+  }
+  .nl-press-head > div:first-child {
+    grid-row: 1;
+  }
+  .nl-press-head h1 {
+    font-size: clamp(29px, 7.4vw, 44px);
+    margin-top: 13px;
+    line-height: 1.2;
+  }
+  .nl-product-intro {
+    grid-row: 2;
+    margin: 14px 0 24px;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 35em;
+  }
+  .nl-mode {
+    grid-row: 3;
+    justify-self: start;
+    padding: 2px;
+    margin-bottom: 12px;
+  }
+  .nl-mode button {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  .nl-pressroom .nl-instrument,
+  .nl-flat-mount {
+    height: clamp(253px, 64vw, 352px);
+  }
+  .nl-console {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 10px;
+    padding: 16px 0 14px;
+  }
+  .nl-console > div {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .nl-console > div span {
+    font-size: 11px;
+  }
+  .nl-console .nl-act {
+    min-height: 44px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+  .nl-console > a {
+    justify-self: end;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .nl-walk {
+    padding-inline: var(--nl-gutter);
+    padding-bottom: 30px;
+  }
+  .nl-walk-band,
+  .nl-walk-plates,
+  .nl-ed,
+  .nl-walk-last {
+    padding-block: var(--nl-chapter-gap);
+  }
+  .nl-walk-band {
+    gap: 24px;
+  }
+  .nl-walk-note > h2,
+  .nl-walk-plates > h2,
+  .nl-ed > h2,
+  .nl-ed > h1,
+  .nl-walk-last h2 {
+    margin: 12px 0 20px;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .nl-walk-note p,
+  .nl-ed-comment p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .nl-dial {
+    padding: 20px;
+  }
+  .nl-dial-steps {
+    margin: 18px 0 24px;
+  }
+  .nl-dial-output {
+    gap: 14px;
+  }
+  .nl-dial-foot {
+    margin-top: 8px;
+    line-height: 1.75;
+  }
+  .nl-walk-plates > div {
+    padding: 20px;
+    gap: 32px;
+  }
+  .nl-walk-plates button {
+    min-height: 44px;
+  }
+  .nl-walk-plates .flex-wrap {
+    row-gap: 12px;
+  }
+  .nl-ed-proof,
+  .nl-run {
+    border-radius: 3px;
+  }
+  .nl-typeset,
+  .nl-ed-comment,
+  .nl-run-slip {
+    padding: 22px 18px;
+  }
+  .nl-typeset p {
+    line-height: 2;
+    margin-block: 18px;
+  }
+  .nl-ed-comment p {
+    margin: 10px 0 0;
+  }
+  .nl-run-index button {
+    min-height: 52px;
+  }
+  .nl-slip-data {
+    row-gap: 16px;
+  }
+  .nl-walk-last > div:last-child {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+  .nl-studio-bottom {
+    padding-inline: var(--nl-gutter);
+    column-gap: 19px;
+    row-gap: 4px;
+  }
+  .nl-studio-bottom a,
+  .nl-studio-bottom button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nl-return {
+    padding-inline: var(--nl-gutter);
+  }
+  .nl-return a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  main > section[id] {
+    padding-inline: var(--nl-gutter);
+  }
+  main > section#toolbox {
+    padding-inline: 0;
+  }
+  #toolbox > div {
+    padding-inline: var(--nl-gutter);
+  }
+  #toolbox label {
+    line-height: 1.65;
+  }
+  #toolbox :is(button, select),
+  #faq button {
+    min-height: 44px;
+  }
+  #toolbox .grid-cols-2 {
+    gap: 8px;
+  }
+  #buyout .grid-cols-12.px-4.pb-3 {
+    display: none;
+  }
+  #buyout .grid-cols-12.items-center {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 22px 16px;
+  }
+  #buyout .grid-cols-12.items-center > span:not(.absolute) {
+    grid-column: 1;
+    text-align: left;
+  }
+  #buyout .grid-cols-12.items-center > span.col-span-3 {
+    font-size: 14px;
+  }
+  header > .flex {
+    padding-inline: var(--nl-gutter);
+  }
+  header button {
+    min-height: 44px;
+  }
+  nav[aria-label="移动端导航"] a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .nl-walk-plates > div {
+    padding: 16px 12px;
+  }
+  .nl-walk-plates .inline-flex {
+    max-width: 100%;
+  }
+  .nl-pressroom .nl-console > a {
+    font-size: 12px;
+  }
+  header .flex.shrink-0 {
+    gap: 4px;
+  }
+}
+
+@media(max-width:700px){
+ .nl-channel-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nl-channel-toggles button{min-height:44px;font-size:12px}
+}

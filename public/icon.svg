@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="食标尺">
-  <rect width="64" height="64" rx="12" fill="#AB3C2B"/>
-  <text x="32" y="45" text-anchor="middle" font-family="'Noto Serif SC','Songti SC','STSong',serif" font-size="38" font-weight="600" fill="#FFFFFF">尺</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" fill="none">
+  <rect x="0.75" y="0.75" width="86.5" height="86.5" rx="20" fill="#F5F1E6" stroke="#DFD8C8" stroke-width="1.5"/>
+  <path d="M16 24H24V64H64V72H16V24Z" fill="#A63426"/>
+  <rect x="32" y="32" width="24" height="8" fill="#A63426"/>
+  <rect x="32" y="48" width="24" height="8" fill="#A63426"/>
+  <rect x="64" y="16" width="8" height="8" fill="#1C1917"/>
 </svg>

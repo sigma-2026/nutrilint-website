@@ -1,0 +1,223 @@
+.nl-bench {
+  max-width: 1450px;
+  margin: auto;
+  padding: 25px clamp(20px, 4.3vw, 72px) 44px;
+}
+.nl-bench-rail,
+.nl-proof-imprint,
+.nl-proof-units,
+.nl-bench-art figcaption,
+.nl-bench-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nl-bench-rail {
+  font: 11px var(--nl-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--nl-muted);
+  padding: 0 0 13px;
+  border-bottom: 1px solid var(--nl-line);
+}
+.nl-bench-rail b {
+  background: var(--nl-accent);
+  color: var(--nl-bg);
+  padding: 3px 5px;
+  letter-spacing: 0;
+}
+.nl-bench-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.77fr) minmax(0, 1.23fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 54px);
+  padding-top: 28px;
+}
+.nl-bench-kicker {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+  color: var(--nl-accent);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.nl-bench-kicker:before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: currentColor;
+}
+.nl-bench h1 {
+  font: 650 clamp(48px, 4.9vw, 77px) / 1.15 var(--nl-font-serif);
+  letter-spacing: -0.055em;
+  margin: 19px 0;
+}
+.nl-bench h1 span {
+  color: var(--nl-accent);
+}
+.nl-bench-brief p {
+  max-width: 25em;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.85;
+  color: var(--nl-second);
+}
+.nl-bench-links {
+  justify-content: flex-start;
+  margin: 25px 0 18px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.nl-bench-links a {
+  padding: 13px 20px;
+  background: var(--nl-button);
+  color: var(--nl-on-button);
+  border-radius: 3px;
+  text-decoration: none;
+}
+.nl-bench-links button {
+  min-height: 44px;
+  cursor: pointer;
+}
+.nl-bench-brief small {
+  font: 11px var(--nl-font-mono);
+  color: var(--nl-muted);
+}
+.nl-bench-art {
+  margin: 0;
+  min-width: 0;
+}
+.nl-bench-paper {
+  position: relative;
+  background-color: var(--nl-paper);
+  color: var(--nl-paper-ink);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--nl-paper-rule) 48%, transparent) 0.7px,
+    transparent 0.85px
+  );
+  background-size: 13px 13px;
+  overflow: hidden;
+  border: 1px solid var(--nl-paper-rule);
+  border-radius: 2px;
+  padding: 14px 15px 9px;
+}
+.nl-proof-imprint,
+.nl-proof-units {
+  font: 10px var(--nl-font-mono);
+  letter-spacing: 0.08em;
+}
+.nl-proof-imprint {
+  border-bottom: 1px solid var(--nl-paper-rule);
+  padding-bottom: 8px;
+}
+.nl-proof-imprint b {
+  color: var(--nl-ink-red);
+}
+.nl-proof-imprint span:nth-child(2) {
+  margin-right: auto;
+}
+.nl-bench-svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.nl-proof-scale {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--nl-paper-rule) 0 1px,
+    transparent 1px 10px
+  );
+  border-bottom: 1px solid var(--nl-paper-rule);
+}
+.nl-proof-units {
+  color: var(--nl-paper-sub);
+  margin-top: 3px;
+}
+.nl-bench-art figcaption {
+  border-bottom: 1px solid var(--nl-line);
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--nl-second);
+}
+.nl-bench-art figcaption b {
+  color: var(--nl-accent);
+  font: 600 13px var(--nl-font-mono);
+  margin-right: 6px;
+}
+.nl-bench-art figcaption button {
+  font-size: 13px;
+  min-width: 53px;
+  min-height: 42px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.nl-bench-art figcaption button[aria-pressed="true"] {
+  border-color: var(--nl-accent);
+  color: var(--nl-text);
+  font-weight: 700;
+}
+.nl-lab-fold {
+  border-top: 1px solid var(--nl-line);
+  border-bottom: 1px solid var(--nl-line);
+  padding: 15px 0;
+  color: var(--nl-second);
+}
+.nl-lab-fold summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.nl-lab-fold[open] > div {
+  margin-block: 22px;
+}
+@media (max-width: 760px) {
+  .nl-bench {
+    padding-top: 17px;
+    padding-bottom: 25px;
+  }
+  .nl-bench-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-top: 22px;
+  }
+  .nl-bench h1 {
+    font-size: clamp(40px, 9vw, 58px);
+    margin: 10px 0;
+  }
+  .nl-bench h1 br {
+    display: none;
+  }
+  .nl-bench-brief p {
+    line-height: 1.65;
+  }
+  .nl-bench-links {
+    margin: 13px 0 0;
+  }
+  .nl-bench-brief small {
+    display: none;
+  }
+  .nl-bench-rail {
+    font-size: 9px;
+  }
+  .nl-bench-paper {
+    padding: 9px 8px 5px;
+  }
+  .nl-bench-art figcaption {
+    font-size: 11px;
+  }
+  .nl-bench-art figcaption button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .nl-bench-kicker {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 500px) {
+  .nl-bench h1 br {
+    display: block;
+  }
+}

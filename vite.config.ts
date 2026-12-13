@@ -2,7 +2,7 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 function nutrilintSeoPlugin(): Plugin {
-  const siteUrl = (process.env.SITE_URL || "").trim().replace(/\/+$/, "");
+  const siteUrl = (process.env.SITE_URL || "https://nutrilint.cn").trim().replace(/\/+$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -20,7 +20,7 @@ function nutrilintSeoPlugin(): Plugin {
         softwareVersion: "1.0.0",
         inLanguage: "zh-CN",
         description:
-          "专为食品厂法规、品控与包装设计师打造的离线预包装食品标签合规审核与印前终稿软件，覆盖 GB 7718-2025、GB 28050-2025、GB 2760-2024 与市监令 113 号六大现行国标，自动反算实印字高防职业打假，一键生成印刷厂可用矢量终稿并回填 AI / CorelDRAW。",
+          "检查配料标示，按字体估算实印字高，导出印刷矢量稿。在线免费试算字高或快筛配料，配方留在本机。",
         featureList: [
           "覆盖 GB 7718-2025、GB 28050-2025、GB 2760-2024 与市监令 113 号六大现行国标",
           "实心字高反算（拆穿 3.0mm 标称缩水至 2.18mm 陷阱），含 +3% 印前冗余",
