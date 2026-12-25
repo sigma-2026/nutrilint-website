@@ -21,13 +21,17 @@
   }
   .nl-product-intro {
     grid-row: 2;
-    margin: 14px 0 24px;
+    margin: 14px 0 18px;
     font-size: 15px;
     line-height: 1.8;
     max-width: 35em;
   }
-  .nl-mode {
+  .nl-hero-pillars {
     grid-row: 3;
+    margin: 0 0 20px;
+  }
+  .nl-mode {
+    grid-row: 4;
     justify-self: start;
     padding: 2px;
     margin-bottom: 12px;
@@ -42,29 +46,30 @@
     height: clamp(253px, 64vw, 352px);
   }
   .nl-console {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
     padding: 16px 0 14px;
   }
-  .nl-console > div {
-    grid-column: 1/-1;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 12px;
+  .nl-console > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
-  .nl-console > div span {
-    font-size: 11px;
+  .nl-console > div:first-child span {
+    font-size: 12px;
   }
-  .nl-console .nl-act {
+  .nl-console-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .nl-console .nl-act,
+  .nl-console-primary,
+  .nl-console-ghost {
     min-height: 44px;
-    padding: 0 15px;
+    padding: 0 14px;
     font-size: 13px;
-  }
-  .nl-console > a {
-    justify-self: end;
-    font-size: 13px;
-    min-height: 44px;
   }
   .nl-walk {
     padding-inline: var(--nl-gutter);

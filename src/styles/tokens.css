@@ -3,6 +3,14 @@
 /* 颜色令牌与产品端 nutrilint/packages/design-tokens/src/tokens.css 保持同值：
    主按钮是墨色、朱砂只做强调与印章、琥珀表示「需确认」。改一处请同步另一处。 */
 
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/fonts/noto-serif-sc-bold.woff2") format("woff2");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root,
 [data-theme="night"] {
   color-scheme: dark;

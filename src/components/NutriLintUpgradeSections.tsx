@@ -1,6 +1,12 @@
-import {releaseSignup} from "../lib/releaseSignup";
+import { releaseSignup } from "../lib/releaseSignup";
+import {
+  BUYOUT_URL,
+  HAS_LIVE_DOWNLOADS,
+  RELEASE_ARTIFACTS,
+  RELEASE_VERSION,
+} from "../lib/releaseConfig";
 import React, { useState, useEffect, useRef } from "react";
-import { ArrowRight, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Download, KeyRound, ShieldCheck, X } from "lucide-react";
 
 const SCENARIOS = [
   {
@@ -102,18 +108,19 @@ export const NutriLintDesktopWindow: React.FC<{ onOpenDownload: () => void }> = 
     <div
       className="rounded-[12px] overflow-hidden"
       style={{
-        backgroundColor: "#111317",
+        backgroundColor: "#14161A",
         color: "#F3F4F6",
-        border: "1px solid rgba(255,255,255,0.1)",
-        boxShadow: "0 24px 56px -20px rgba(0,0,0,0.4)",
+        border: "1px solid rgba(255,255,255,0.12)",
+        boxShadow: "0 28px 64px -24px rgba(0,0,0,0.48)",
       }}
       role="region"
       aria-label="食标尺桌面客户端三栏工作台界面预览"
     >
+      {/* Window chrome */}
       <div
         className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 nl-mono text-[11px]"
         style={{
-          backgroundColor: "#0B0D11",
+          backgroundColor: "#0D0F13",
           borderBottom: "1px solid rgba(255,255,255,0.08)",
           color: "#9AA4B6",
         }}
@@ -124,63 +131,122 @@ export const NutriLintDesktopWindow: React.FC<{ onOpenDownload: () => void }> = 
             <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
           </span>
-          <span>食标尺 NutriLint v1.0.0 — 黄油曲奇饼干 250g（8 口味系列）</span>
+          <span className="text-[#E5E7EB]">食标尺 NutriLint v1.0</span>
+          <span className="hidden sm:inline opacity-60">— 黄油曲奇饼干 250g（8 口味系列）</span>
         </div>
-        <span style={{ color: "#9BC8BA" }}>● 本机离线核算 · 原稿 0 上传</span>
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline text-[10.5px] px-2 py-0.5 rounded bg-white/5 text-[#C6C9CE]">
+            AI / CDR 桥接就绪
+          </span>
+          <span style={{ color: "#9BC8BA" }}>● 本机离线 · 0 KB 上传</span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
-        <div className="p-4 sm:p-5 space-y-2.5">
-          <div className="nl-mono text-[10.5px] tracking-[0.08em]" style={{ color: "#8B95A7" }}>
-            六大国标红线预检
+      {/* Three-pane studio shell */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+        {/* Left pane: SKU & Recipe */}
+        <div className="lg:col-span-3 p-4 space-y-3" style={{ backgroundColor: "#111317" }}>
+          <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
+            <span>配方与系列 SKU</span>
+            <span>8 口味</span>
           </div>
-          <div
-            className="p-2.5 rounded-[6px] text-[12px]"
-            style={{ backgroundColor: "rgba(255,137,110,0.14)", color: "#FFB09C" }}
-          >
-            ✕ 命中市监令 113 号：禁用称谓「监制」
-          </div>
-          <div
-            className="p-2.5 rounded-[6px] text-[12px]"
-            style={{ backgroundColor: "rgba(255,137,110,0.14)", color: "#FFB09C" }}
-          >
-            ✕ 命中 GB 2760：烘焙类禁用脱氢乙酸钠
-          </div>
-          <div
-            className="p-2.5 rounded-[6px] text-[12px]"
-            style={{ backgroundColor: "rgba(155,200,186,0.14)", color: "#9BC8BA" }}
-          >
-            ✓ 营养成分表修约与 NRV% 计算通过
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-5 space-y-2.5">
-          <div className="nl-mono text-[10.5px] tracking-[0.08em]" style={{ color: "#8B95A7" }}>
-            实印字高与刀版安全区
-          </div>
-          <div className="text-[13px] leading-relaxed" style={{ color: "#E5E7EB" }}>
-            生产日期目标实印 ≥ 3.00mm → 已自动反算安全字号 <strong>12.11 pt</strong>（实印 3.09mm）。
-          </div>
-          <div className="text-[12px]" style={{ color: "#9AA4B6" }}>
-            常规配料表正文实印 2.06mm（≥ 1.80mm 标线），小字纯黑 K=100% 防套印重影。
+          <div className="space-y-1.5 text-[12px]">
+            {[
+              { name: "01 原味黄油曲奇 · 250g", status: "2 处必改", active: true },
+              { name: "02 海盐芝士曲奇 · 250g", status: "待核对", active: false },
+              { name: "03 可可榛子曲奇 · 220g", status: "已通过", active: false },
+              { name: "04 抹茶杏仁曲奇 · 200g", status: "已通过", active: false },
+            ].map((sku) => (
+              <div
+                key={sku.name}
+                className="px-2.5 py-2 rounded-[6px] flex items-center justify-between gap-2"
+                style={{
+                  backgroundColor: sku.active ? "rgba(255,137,110,0.12)" : "rgba(255,255,255,0.03)",
+                  border: sku.active ? "1px solid rgba(255,137,110,0.35)" : "1px solid transparent",
+                }}
+              >
+                <span className="truncate text-[#E5E7EB]">{sku.name}</span>
+                <span
+                  className="nl-mono text-[10px] shrink-0"
+                  style={{ color: sku.status === "已通过" ? "#9BC8BA" : "#FFB09C" }}
+                >
+                  {sku.status}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-2.5">
-          <div className="nl-mono text-[10.5px] tracking-[0.08em]" style={{ color: "#8B95A7" }}>
-            印前终稿与设计软件直连
+        {/* Center pane: Physical Proof Paper */}
+        <div className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between gap-4" style={{ backgroundColor: "#17191E" }}>
+          <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
+            <span>印前矢量校样（全标签终稿）</span>
+            <span className="text-[#9BC8BA]">K=100% 纯黑 · 思源黑体</span>
           </div>
           <div
-            className="p-2.5 rounded-[6px] text-[12px]"
-            style={{ backgroundColor: "rgba(155,200,186,0.14)", color: "#9BC8BA" }}
+            className="rounded-[6px] p-4 space-y-2.5 text-[#202226]"
+            style={{ backgroundColor: "#FAFAFB", border: "1px solid #CFD4DC" }}
           >
-            ✓ 已生成 8 个口味矢量终稿（PDF / EPS）
+            <div className="flex items-baseline justify-between border-b border-[#202226] pb-1.5">
+              <span className="nl-serif text-[16px] font-bold">黄油曲奇饼干</span>
+              <span className="nl-mono text-[10px] px-1.5 py-0.5 rounded bg-[#E6F2EE] text-[#285445]">
+                实印 3.09 mm ✓
+              </span>
+            </div>
+            <div className="text-[11px] leading-relaxed text-[#333840]">
+              <strong>配料：</strong>小麦粉、稀奶油、白砂糖、
+              <span className="px-1 rounded bg-[#FDE8E4] text-[#963E2B] font-medium">
+                酪蛋白酸钠（含乳制品）
+              </span>
+              、食用盐
+            </div>
+            <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-[#D8DCE2] nl-mono text-[10px] text-[#535961]">
+              <div>
+                <div>能量</div>
+                <strong className="text-[#202226]">2140 kJ / 25%</strong>
+              </div>
+              <div>
+                <div>蛋白质</div>
+                <strong className="text-[#202226]">6.8 g / 11%</strong>
+              </div>
+              <div>
+                <div>净含量</div>
+                <strong className="text-[#202226]">250 g (12.11 pt)</strong>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center justify-between text-[11.5px] text-[#9AA4B6]">
+            <span>独立图层：NL_Proof_250g · 支持 Ctrl+Z 一步撤销</span>
+            <span className="nl-mono text-[#E5E7EB]">PDF / EPS</span>
+          </div>
+        </div>
+
+        {/* Right pane: Compliance Diagnostics */}
+        <div className="lg:col-span-4 p-4 space-y-2.5" style={{ backgroundColor: "#111317" }}>
+          <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
+            <span>六大国标逐条核验</span>
+            <span className="text-[#FFB09C]">2 必改 · 1 提示</span>
           </div>
           <div
-            className="p-2.5 rounded-[6px] text-[12px]"
-            style={{ backgroundColor: "rgba(255,255,255,0.05)", color: "#D1D5DB" }}
+            className="p-2.5 rounded-[6px] text-[12px] space-y-0.5"
+            style={{ backgroundColor: "rgba(255,137,110,0.13)", color: "#FFB09C" }}
           >
-            → 一键回填 Illustrator 独立图层（可 Ctrl+Z 撤销）
+            <div className="font-semibold">✕ 市监令 113 号 · 违禁称谓「监制」</div>
+            <div className="text-[11px] opacity-85">须改为同等清晰标示「委托方 / 受托方」</div>
+          </div>
+          <div
+            className="p-2.5 rounded-[6px] text-[12px] space-y-0.5"
+            style={{ backgroundColor: "rgba(255,137,110,0.13)", color: "#FFB09C" }}
+          >
+            <div className="font-semibold">✕ GB 2760-2024 · 烘焙禁用脱氢乙酸钠</div>
+            <div className="text-[11px] opacity-85">糕点/饼干类别已删除，请核查原料带入</div>
+          </div>
+          <div
+            className="p-2.5 rounded-[6px] text-[12px] space-y-0.5"
+            style={{ backgroundColor: "rgba(155,200,186,0.13)", color: "#9BC8BA" }}
+          >
+            <div className="font-semibold">✓ 字高与营养表修约已自动修正</div>
+            <div className="text-[11px] opacity-85">生产日期 3.09 mm · 正文 2.06 mm</div>
           </div>
         </div>
       </div>
@@ -199,10 +265,10 @@ export const NutriLintDesktopWindow: React.FC<{ onOpenDownload: () => void }> = 
           <strong style={{ color: "var(--nl-text)" }}>系统支持：</strong>Windows 10/11（支持 AI & CDR）· macOS 13+
         </span>
         <span>
-          <strong style={{ color: "var(--nl-text)" }}>当前状态：</strong>v1.0 准备中，尚未开放下载
+          <strong style={{ color: "var(--nl-text)" }}>当前状态：</strong>v1.0 打包与公证收尾中，即将开放下载
         </span>
         <span>
-          <strong style={{ color: "var(--nl-text)" }}>法规库时效：</strong>按适用标准版本、实施日期与食品类别复核
+          <strong style={{ color: "var(--nl-text)" }}>法规库时效：</strong>已对齐 2026 现行六大国标（含市监令 113 号）
         </span>
       </div>
       <button
@@ -362,7 +428,7 @@ export const NutriLintDownloadModal: React.FC<{
   open: boolean;
   onClose: () => void;
 }> = ({ open, onClose }) => {
-  const [selectedId, setSelectedId] = useState<(typeof DOWNLOAD_PKGS)[number]["id"]>("win-x64");
+  const [selectedId, setSelectedId] = useState<(typeof RELEASE_ARTIFACTS)[number]["id"]>("mac-arm64");
   const [copied, setCopied] = useState(false);
 
   const panel=useRef<HTMLDivElement>(null);
@@ -383,7 +449,7 @@ export const NutriLintDownloadModal: React.FC<{
     return ()=>{document.removeEventListener("keydown",key);document.body.style.overflow=old;prev?.focus({preventScroll:true})};
   },[open]);
   if (!open) return null;
-  const pkg = DOWNLOAD_PKGS.find((p) => p.id === selectedId) ?? DOWNLOAD_PKGS[0];
+  const pkg = RELEASE_ARTIFACTS.find((p) => p.id === selectedId) ?? RELEASE_ARTIFACTS[0];
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(pkg.cmd).then(() => {
@@ -414,12 +480,18 @@ export const NutriLintDownloadModal: React.FC<{
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="nl-mono text-[11px]" style={{ color: "var(--nl-accent)" }}>
-              DESKTOP V1.0.0 · 即将开放下载
+            <div className="nl-mono text-[11px]" style={{ color: HAS_LIVE_DOWNLOADS ? "var(--nl-ok)" : "var(--nl-accent)" }}>
+              {HAS_LIVE_DOWNLOADS
+                ? `DESKTOP V${RELEASE_VERSION} · 离线安装包已就绪`
+                : `DESKTOP V${RELEASE_VERSION} · 签名公证收尾中`}
             </div>
-            <h3 className="nl-serif text-[24px] font-semibold mt-1">食标尺桌面版发布进度</h3>
+            <h3 className="nl-serif text-[24px] font-semibold mt-1">
+              {HAS_LIVE_DOWNLOADS ? `下载食标尺桌面版 v${RELEASE_VERSION}` : "食标尺桌面版发布进度"}
+            </h3>
             <p className="text-[13px] mt-1" style={{ color: "var(--nl-second)" }}>
-              v1.0.0 正式安装包正在做打包与签名公证，尚未提供下载。可查看系统要求，或先试用免费的网页工具。
+              {HAS_LIVE_DOWNLOADS
+                ? "免注册安装即用：永久免费核验与带水印体检报告，每台设备另赠 3 次单款无水印印刷终稿体验（不限天数），配方 0 上传。"
+                : `v${RELEASE_VERSION} 正式安装包正在完成苹果公证与 COS/CDN 校验。安装后永久免费核验并赠送 3 次单款无水印终稿体验；你可先下载下方 3 份真实引擎直出 PDF 样本。`}
             </p>
           </div>
           <button
@@ -434,7 +506,7 @@ export const NutriLintDownloadModal: React.FC<{
         </div>
 
         <div className="grid gap-2.5" role="radiogroup" aria-label="选择系统安装包">
-          {DOWNLOAD_PKGS.map((item) => {
+          {RELEASE_ARTIFACTS.map((item) => {
             const active = item.id === selectedId;
             return (
               <button
@@ -466,9 +538,59 @@ export const NutriLintDownloadModal: React.FC<{
           })}
         </div>
 
-        <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap",marginBlock:16}}>
-          <a href="#toolbox" onClick={onClose} className="font-semibold underline">先在本页试算字高与配料 →</a>
-          {releaseSignup && <a href={releaseSignup} target="_blank" rel="noopener noreferrer">订阅首发通知 ↗</a>}
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {HAS_LIVE_DOWNLOADS && pkg.downloadUrl ? (
+            <a
+              href={pkg.downloadUrl}
+              download={pkg.filename}
+              className="inline-flex items-center gap-2 px-5 h-[42px] rounded-[6px] text-[13.5px] font-semibold nl-press"
+              style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
+            >
+              <Download className="w-4 h-4" />
+              <span>下载 {pkg.filename}</span>
+            </a>
+          ) : (
+            <a
+              href="#samples"
+              onClick={onClose}
+              className="inline-flex items-center gap-2 px-4 h-[40px] rounded-[6px] text-[13px] font-semibold nl-press"
+              style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
+            >
+              <span>先看 3 份真实 PDF 样本 →</span>
+            </a>
+          )}
+          {BUYOUT_URL && (
+            <a
+              href={BUYOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 h-[40px] rounded-[6px] text-[13px] font-medium"
+              style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
+            >
+              <KeyRound className="w-3.5 h-3.5" style={{ color: "var(--nl-accent)" }} />
+              <span>获取 ¥399 买断激活码 ↗</span>
+            </a>
+          )}
+          <a href="#toolbox" onClick={onClose} className="text-[13px] font-medium underline" style={{ color: "var(--nl-second)" }}>
+            免费网页试算 →
+          </a>
+          {!HAS_LIVE_DOWNLOADS && releaseSignup && (
+            <a href={releaseSignup} target="_blank" rel="noopener noreferrer" className="text-[13px] underline" style={{ color: "var(--nl-accent)" }}>
+              订阅首发通知 ↗
+            </a>
+          )}
+        </div>
+
+        <div
+          className="rounded-[8px] px-4 py-3 text-[12px] space-y-1.5"
+          style={{ backgroundColor: "var(--nl-well)", border: "1px solid var(--nl-faint)", color: "var(--nl-second)" }}
+        >
+          <div className="font-semibold" style={{ color: "var(--nl-text)" }}>
+            买断激活流程（全程无需联网验证）
+          </div>
+          <p className="leading-relaxed">
+            1. 免注册安装并拖入旧标 → 永久免费核验与带水印体检，每台设备自带 3 次单款无水印印刷终稿体验（不限天数）；2. 用完 3 次后按需购买 ¥399 买断版获取 <code className="nl-mono">NL4-</code> 离线激活码（支持 2 台设备）；3. 在桌面端粘贴激活码，即刻解锁不限次无水印 PDF/X-1a、AI/CDR 一键回填与批量套版。
+          </p>
         </div>
         <details
           className="rounded-[8px] px-4 py-3 text-[12px]"
@@ -478,7 +600,12 @@ export const NutriLintDownloadModal: React.FC<{
             安全签名与进阶校验说明（Apple 公证 / Windows 签名 / SHA-256）
           </summary>
           <div className="mt-2.5 space-y-2">
-            <p>正式安装包均经苹果公证（macOS）与代码签名（Windows），支持断网运行。如需人工核对完整性，发布后可运行：</p>
+            <p>正式安装包均经苹果 Developer ID 公证（macOS Hardened Runtime）与代码签名（Windows），全程支持断网运行。若 Windows 首次下载新版本触发 SmartScreen 蓝屏提示，核对下方 SHA-256 一致后点击「更多信息 → 仍要运行」即可。完整性校验命令：</p>
+            {pkg.sha256 && (
+              <div className="nl-mono text-[11px] break-all p-2 rounded bg-black/20">
+                SHA-256: {pkg.sha256}
+              </div>
+            )}
             <div className="flex items-center justify-between gap-2">
               <code className="block nl-mono text-[11px] p-2 rounded bg-black/20 overflow-x-auto flex-1">
                 {pkg.cmd}

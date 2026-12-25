@@ -1,5 +1,7 @@
 import { IngredientProof, FlavorPress } from "./components/LabelEditions";
+import { icpRecord } from "./lib/icpRecord";
 import { PrintWalkthrough } from "./components/PrintWalkthrough";
+import { SampleReportsSection } from "./components/SampleReportsSection";
 import {PressStudio} from "./components/PressStudio.tsx";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -175,16 +177,34 @@ const AGENT_TABS = [
 
 type AgentTabId = (typeof AGENT_TABS)[number]["id"];
 
-const editions = ["case","toolbox","engine","scenarios","buyout","agent","faq","ingredient-proof","flavor-press"] as const;
-type Edition = typeof editions[number];
-function getEdition(): Edition | "home" {
-  const fragment = location.hash.slice(1);
-  return editions.includes(fragment as Edition) ? fragment as Edition : "home";
+const standaloneViews = ["case", "toolbox", "ingredient-proof", "flavor-press"] as const;
+type StandaloneView = (typeof standaloneViews)[number];
+function getHash(): string {
+  return typeof window === "undefined" ? "" : location.hash.slice(1);
 }
-function watchEdition(notify:()=>void){window.addEventListener("hashchange",notify);return ()=>window.removeEventListener("hashchange",notify)}
+function watchHash(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
 export function HomePage() {
-  const edition=React.useSyncExternalStore(watchEdition,getEdition,()=>"home");
-  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[edition]);
+  const hash = React.useSyncExternalStore(watchHash, getHash, () => "");
+  const view: StandaloneView | "home" = standaloneViews.includes(hash as StandaloneView)
+    ? (hash as StandaloneView)
+    : "home";
+  useEffect(() => {
+    if (view !== "home") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const targetEl = document.getElementById(hash);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [view, hash]);
 
   const [labOpen,setLabOpen]=useState(false);
   const [activeTool, setActiveTool] = useState<"none" | "caliper" | "screener">("caliper");
@@ -287,7 +307,11 @@ export function HomePage() {
             className="hidden lg:flex items-center gap-7 text-[14px] font-medium"
             style={{ color: "var(--nl-second)" }}
           >
-            <a href="#">校样台</a><a href="#engine">印前交付</a><a href="#buyout">桌面版</a>
+            <a href="#">校样台</a>
+            <a href="#samples">PDF样本</a><a href="#engine">印前交付</a>
+            <a href="#scenarios">适用场景</a>
+            <a href="#buyout">桌面买断</a>
+            <a href="#faq">常见问题</a>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -317,8 +341,8 @@ export function HomePage() {
             }}
           >
             {[
-              { href: "#case", label: "字高实测" },
-              { href: "#engine", label: "核心能力" },
+              { href: "#", label: "校样台" },
+              { href: "#engine", label: "印前交付" },
               { href: "#scenarios", label: "适用场景" },
               { href: "#toolbox", label: "免费工具" },
               { href: "#buyout", label: "桌面买断" },
@@ -338,8 +362,33 @@ export function HomePage() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
-      {edition==="ingredient-proof" || edition==="flavor-press" ? <div className="nl-walk">{edition==="ingredient-proof"?<IngredientProof full/>:<FlavorPress full/>}</div> : edition==="home"?<><PressStudio/><PrintWalkthrough target={targetMm} setTarget={setTargetMm} pt={fontCalc.recommended_pt} factor={fontCalc.solid_factor_k} fontLabel={(FONT_PRESETS_PUBLIC_COEFFICIENTS.find(f=>f.id===fontPreset)?.label??"").split("（")[0]} showTool={()=>setActiveTool("caliper")} showRelease={()=>setDownloadOpen(true)}/></>:<div className="nl-return"><h1 className="sr-only">{{case:"印前校样实验",toolbox:"免费标签工具",engine:"桌面版交付",scenarios:"适用场景",buyout:"桌面版授权",agent:"自动化接入",faq:"常见问题"}[edition]}</h1><a href="#">← 返回校样台</a></div>}
-      {edition==="case" && <>
+      {view === "ingredient-proof" || view === "flavor-press" ? (
+        <div className="nl-walk">
+          {view === "ingredient-proof" ? <IngredientProof full /> : <FlavorPress full />}
+        </div>
+      ) : view === "home" ? (
+        <>
+          <PressStudio onOpenRelease={() => setDownloadOpen(true)} />
+          <PrintWalkthrough
+            target={targetMm}
+            setTarget={setTargetMm}
+            pt={fontCalc.recommended_pt}
+            factor={fontCalc.solid_factor_k}
+            fontLabel={(FONT_PRESETS_PUBLIC_COEFFICIENTS.find((f) => f.id === fontPreset)?.label ?? "").split("（")[0]}
+            showTool={() => setActiveTool("caliper")}
+          />
+          <SampleReportsSection
+            onOpenPrivacy={() => setPrivacyOpen(true)}
+            onOpenDownload={() => setDownloadOpen(true)}
+          />
+        </>
+      ) : (
+        <div className="nl-return">
+          <h1 className="sr-only">{{ case: "印前校样实验", toolbox: "免费标签工具" }[view]}</h1>
+          <a href="#">← 返回首页</a>
+        </div>
+      )}
+      {view === "case" && <>
       {/* Case 01: 4x Optical Caliper Loupe + CMYK/3D Plate Lab */}
       <section id="case" className="max-w-[1328px] w-full mx-auto px-6 py-14 lg:py-16 space-y-8">
         <RevealBlock>
@@ -418,7 +467,7 @@ export function HomePage() {
       </section>
 
       </>}
-      {edition==="toolbox" && <>
+      {view === "toolbox" && <>
       {/* Free Interactive Toolbox */}
       <section
         id="toolbox"
@@ -820,7 +869,7 @@ export function HomePage() {
       </section>
 
       </>}
-      {edition==="engine" && <>
+      {view === "home" && <>
       {/* Core Engine & Prepress */}
       <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20 space-y-8">
         <RevealBlock>
@@ -884,11 +933,11 @@ export function HomePage() {
       </section>
 
       </>}
-      {edition==="scenarios" && <>
+      {view === "home" && <>
       <NutriLintScenarios />
 
       </>}
-      {edition==="buyout" && <>
+      {view === "home" && <>
       {/* V1.0 Offline Buyout Licensing */}
       <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-20 space-y-10">
         <RevealBlock>
@@ -1015,11 +1064,12 @@ export function HomePage() {
       </section>
 
       </>}
-      {edition==="agent" && <>
+      {view === "home" && <>
       {/* AI Workspace Integration (MCP & CLI) */}
-      <section className="max-w-[1328px] w-full mx-auto px-6 pb-12">
+      <section className="max-w-[1328px] w-full mx-auto px-6 pb-14">
         <details
           id="agent"
+          open
           className="rounded-[10px] overflow-hidden"
           style={{
             backgroundColor: "var(--nl-panel)",
@@ -1035,12 +1085,12 @@ export function HomePage() {
                 className="nl-mono text-[11px] px-2.5 py-0.5 rounded-[4px] font-medium"
                 style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
               >
-                进阶自动化（可选）
+                接入你常用的 AI 工具
               </span>
-              <span>支持开发者与进阶用户通过 MCP / CLI 接入本地 AI 助手（普通用户直接用桌面界面即可）</span>
+              <span>支持 WorkBuddy、Codex、Claude 与 Cursor 本地直连（普通用户直接用桌面界面即可）</span>
             </div>
             <span className="nl-mono text-[11.5px]" style={{ color: "var(--nl-muted)" }}>
-              点击展开
+              MCP / CLI
             </span>
           </summary>
 
@@ -1147,14 +1197,25 @@ export function HomePage() {
       </section>
 
       </>}
-      {edition==="faq" && <>
+      {view === "home" && <>
       <NutriLintFaq />
-
+      <div className="nl-walk">
+        <section className="nl-walk-last" aria-labelledby="nl-trial-title">
+          <div>
+            <small>06　/　用自己的标签</small>
+            <h2 id="nl-trial-title">下一张，试你的稿。</h2>
+          </div>
+          <div>
+            <a href="#toolbox" onClick={() => setActiveTool("caliper")}>打开免费工具 ↗</a>
+            <button type="button" onClick={() => setDownloadOpen(true)}>桌面版进度 →</button>
+          </div>
+        </section>
+      </div>
       </>}
       </main>
 
-      {edition!=="home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#scenarios">适用场景</a><a href="#agent">自动化接入</a></nav>}
-      <footer className="nl-studio-bottom"><span>食标尺 · 离线桌面版</span><a href="#buyout">¥399 买断</a><button onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button onClick={()=>setPrivacyOpen(true)}>隐私说明</button></footer>
+      {view !== "home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#">返回首页</a><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#buyout">桌面买断</a></nav>}
+      <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
       <NutriLintDownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
       <NutriLintPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>

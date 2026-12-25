@@ -132,12 +132,13 @@ function nutrilintSeoPlugin(): Plugin {
         );
         const sitemapNs = ["http://", "www.sitemaps.org/schemas/sitemap/0.9"].join("");
         const baseLoc = siteUrl || "";
+        const buildDate = new Date().toISOString().slice(0, 10);
         const sitemapXml = [
           '<?xml version="1.0" encoding="UTF-8"?>',
           `<urlset xmlns="${sitemapNs}">`,
-          `  <url><loc>${baseLoc}/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
-          `  <url><loc>${baseLoc}/llms.txt</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
-          `  <url><loc>${baseLoc}/llms-full.txt</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
+          `  <url><loc>${baseLoc}/</loc><lastmod>${buildDate}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+          `  <url><loc>${baseLoc}/llms.txt</loc><lastmod>${buildDate}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
+          `  <url><loc>${baseLoc}/llms-full.txt</loc><lastmod>${buildDate}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
           "</urlset>",
           "",
         ].join("\n");

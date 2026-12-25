@@ -17,13 +17,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 8
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm build
+      - name: Build production bundle
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          VITE_RELEASE_SIGNUP_URL: ${{ vars.VITE_RELEASE_SIGNUP_URL }}
+          VITE_ICP_RECORD: ${{ vars.VITE_ICP_RECORD }}
+        run: pnpm build
+      - name: Verify EdgeOne API token
+        env:
+          EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+        run: |
+          if [ -z "$EDGEONE_API_TOKEN" ]; then
+            echo "::error::Missing repository secret EDGEONE_API_TOKEN. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
       - name: Deploy to Tencent Cloud EdgeOne Pages
-        run: npx edgeone pages deploy ./dist -n nutrilint-website -t "${{ secrets.EDGEONE_API_TOKEN }}"
+        run: npx edgeone makers deploy ./dist -n nutrilint-website -e production --site china -t "${{ secrets.EDGEONE_API_TOKEN }}"

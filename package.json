@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
     "typecheck": "tsc --noEmit",
-    "deploy:edgeone": "npx edgeone pages deploy ./dist -n nutrilint-website"
+    "deploy:edgeone": "npx edgeone makers deploy ./dist -n nutrilint-website -e production --site china"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",
