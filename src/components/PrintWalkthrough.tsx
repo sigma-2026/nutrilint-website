@@ -17,15 +17,11 @@ export function PrintWalkthrough({ target, setTarget, pt, factor, fontLabel, sho
     <div className="nl-walk">
       <section className="nl-walk-band" aria-labelledby="nl-dial-title">
         <div className="nl-walk-note">
-          <small>02　/　字高换算</small>
-          <h2 id="nl-dial-title">
-            设计稿里，
-            <br />
-            该设多少磅？
-          </h2>
-          <p>选一个法定目标字高，立即看到加了 +3% 印前余量后的安全字号。</p>
+          <small>字高换算</small>
+          <h2 id="nl-dial-title">目标字高对应的安全字号</h2>
+          <p>选择目标实心字高，查看预留 3% 余量后的建议字号。</p>
           <a href="#toolbox" onClick={showTool}>
-            换字体，打开完整反算器 ↗
+            换字体测算 ↗
           </a>
         </div>
         <div className="nl-dial">
@@ -66,8 +62,8 @@ export function PrintWalkthrough({ target, setTarget, pt, factor, fontLabel, sho
         </div>
       </section>
       <section className="nl-walk-plates" aria-labelledby="nl-plates-title">
-        <small>03　/　印前分色</small>
-        <h2 id="nl-plates-title">把印刷稿拆开看。</h2>
+        <small>印前分色</small>
+        <h2 id="nl-plates-title">印前四层分色示意</h2>
         <PrepressPlateLab />
       </section>
       <IngredientProof />

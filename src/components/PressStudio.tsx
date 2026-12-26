@@ -304,10 +304,8 @@ export function PressStudio({ onOpenRelease }: { onOpenRelease?: () => void }) {
     <section className="nl-pressroom" aria-label="食标尺食品标签合规审核与印前终稿">
       <header className="nl-press-head">
         <div>
-          <span className="nl-index">预包装食品标签合规审核与印前终稿　/　离线桌面软件</span>
-          <h1>
-            食品标签合规审核，直出印刷可用终稿<span>。</span>
-          </h1>
+          <span className="nl-index">离线桌面软件</span>
+          <h1>食品标签合规审核与印前排版</h1>
         </div>
         <div className="nl-mode" aria-label="观察方式">
           {["实物校样", "刀版放大镜"].map((v, i) => (

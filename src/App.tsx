@@ -1031,7 +1031,7 @@ export function HomePage() {
                 className="nl-serif text-[28px] sm:text-[38px] font-semibold tracking-[-0.015em]"
                 style={{ color: "var(--nl-text)" }}
               >
-                从配方表到印刷稿。
+                从配方表到印刷稿
               </h2>
             </div>
             <span className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
@@ -1103,7 +1103,7 @@ export function HomePage() {
                   className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em] leading-[1.2]"
                   style={{ color: "var(--nl-text)" }}
                 >
-                  一次买断，离线可用。
+                  一次买断，离线可用
                 </h2>
               </div>
 
@@ -1359,8 +1359,8 @@ export function HomePage() {
       <div className="nl-walk">
         <section className="nl-walk-last" aria-labelledby="nl-trial-title">
           <div>
-            <small>06　/　用自己的标签</small>
-            <h2 id="nl-trial-title">下一张，试你的稿。</h2>
+            <small>开始使用</small>
+            <h2 id="nl-trial-title">使用在线工具或了解桌面版</h2>
           </div>
           <div>
             <a href="#toolbox" onClick={() => setActiveTool("caliper")}>打开免费工具 ↗</a>

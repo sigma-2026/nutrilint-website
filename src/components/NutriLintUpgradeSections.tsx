@@ -14,7 +14,7 @@ const SCENARIOS = [
     id: "qa",
     tab: "食品厂品控",
     kicker: "发印前复核",
-    title: "先把待复核的条目标出来。",
+    title: "发印前列出待复核条目",
     desc: "导入配方表或包装刀版，逐条核查 GB 7718-2025、GB 2760-2024、市监令 113 号相关要求与致敏原标注，每条结论附对应条款。",
     metrics: [
       { label: "单款核查", value: "约 3 分钟" },
@@ -26,7 +26,7 @@ const SCENARIOS = [
     id: "designer",
     tab: "包装设计师",
     kicker: "印前排版",
-    title: "算好字号，放进独立图层。",
+    title: "算好字号，放进独立图层",
     desc: "按字体实心系数反算字高，处理纯黑单色与白墨铺底，确认后写入当前打开的 Illustrator 或 Windows 版 CorelDRAW 独立图层，不改动原刀线。",
     metrics: [
       { label: "系列出稿", value: "支持多口味批量生成" },
@@ -38,7 +38,7 @@ const SCENARIOS = [
     id: "oem",
     tab: "代工与品牌",
     kicker: "委托生产",
-    title: "统一委托方与受托方标示。",
+    title: "统一委托方与受托方标示",
     desc: "按市监令 113 号核对委托双方名称、地址、SC 编号与紧邻排版，减少贴牌产品因历史模板导致的返工。",
     metrics: [
       { label: "称谓检查", value: "核对监制、总经销等用语" },
@@ -299,7 +299,7 @@ export const NutriLintScenarios: React.FC = () => {
           className="nl-serif text-[26px] sm:text-[34px] font-semibold tracking-[-0.015em]"
           style={{ color: "var(--nl-text)" }}
         >
-          按你的工作方式切入。
+          适用场景
         </h2>
       </div>
 

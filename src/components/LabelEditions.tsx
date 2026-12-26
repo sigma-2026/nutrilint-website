@@ -24,22 +24,18 @@ const runs = [
   { name: "海苔", id: "03", add: "海苔粉", weight: "200 g" },
 ];
 function Cap({
-  n,
   children,
   link,
   full,
 }: {
-  n: string;
   children: string;
   link: string;
   full: boolean;
 }) {
   return (
     <div className="nl-ed-cap">
-      <span>
-        {n}　/　{children}
-      </span>
-      <a href={full ? "#" : link}>{full ? "返回校样台 ←" : "单独查看 ↗"}</a>
+      <span>{children}</span>
+      <a href={full ? "#" : link}>{full ? "返回首页 ←" : "单独查看 ↗"}</a>
     </div>
   );
 }
@@ -49,10 +45,10 @@ export function IngredientProof({ full = false }: { full?: boolean }) {
     Title = full ? "h1" : "h2";
   return (
     <section className="nl-ed" aria-labelledby="nl-source-name">
-      <Cap n="04" link="#ingredient-proof" full={full}>
+      <Cap link="#ingredient-proof" full={full}>
         配料复核
       </Cap>
-      <Title id="nl-source-name">配料表里，哪几个词需要复核？</Title>
+      <Title id="nl-source-name">常见致敏原配料核对</Title>
       <div className="nl-ed-proof">
         <div className="nl-typeset">
           <small>背标摘录　/　配方示例 024</small>
@@ -85,10 +81,10 @@ export function FlavorPress({ full = false }: { full?: boolean }) {
     Title = full ? "h1" : "h2";
   return (
     <section className="nl-ed" aria-labelledby="nl-run-name">
-      <Cap n="05" link="#flavor-press" full={full}>
+      <Cap link="#flavor-press" full={full}>
         系列换版
       </Cap>
-      <Title id="nl-run-name">换个口味，哪些字段也要换？</Title>
+      <Title id="nl-run-name">同系列多口味字段对照</Title>
       <div className="nl-run">
         <div className="nl-run-index" role="group" aria-label="选择饼干口味">
           {runs.map((f, n) => (
