@@ -361,8 +361,8 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => setContactOpen(true)}
-              className="cursor-pointer hover:opacity-80 transition-opacity"
-              style={{ color: "var(--nl-accent)" }}
+              className="cursor-pointer hover:opacity-75 transition-opacity"
+              style={{ color: "var(--nl-text)" }}
             >
               联系我们
             </button>
@@ -413,8 +413,8 @@ export function HomePage() {
             ))}
             <button
               type="button"
-              className="py-1.5 text-left font-semibold cursor-pointer"
-              style={{ color: "var(--nl-accent)" }}
+              className="py-1.5 text-left font-medium cursor-pointer"
+              style={{ color: "var(--nl-text)" }}
               onClick={() => {
                 setMobileMenuOpen(false);
                 setContactOpen(true);
@@ -1020,13 +1020,13 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* Core Engine & Prepress */}
-      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-24 space-y-10">
+      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 py-24 lg:py-32 space-y-12">
         <RevealBlock>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-3">
-              <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-                03 / 桌面版交付
-              </div>
+            <div className="space-y-2.5">
+              <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+                桌面版交付
+              </p>
               <h2
                 className="nl-serif text-[28px] sm:text-[38px] font-semibold tracking-[-0.015em]"
                 style={{ color: "var(--nl-text)" }}
@@ -1035,7 +1035,7 @@ export function HomePage() {
               </h2>
             </div>
             <span className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
-              100% 本机离线核算 · 原稿零上传
+              本地离线核算
             </span>
           </div>
 
@@ -1087,47 +1087,35 @@ export function HomePage() {
 
       </>}
       {view === "home" && <>
-      {/* V1.0 Offline Buyout Licensing */}
-      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-20 lg:py-28 space-y-12">
+      {/* V1.0 Offline Buyout Licensing — pure Swiss ledger, no nested boxes */}
+      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-24 lg:py-32">
         <RevealBlock>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div
+            className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start"
+            style={{ borderTop: "1px solid var(--nl-line)" }}
+          >
             <div className="lg:col-span-4 space-y-6">
               <div className="space-y-3">
-                <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
-                  04 / 桌面离线买断
-                </div>
+                <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+                  定价与授权
+                </p>
                 <h2
                   className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em] leading-[1.2]"
                   style={{ color: "var(--nl-text)" }}
                 >
-                  一次买断，本机离线可用。
+                  一次买断，离线可用。
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[13px]" style={{ color: "var(--nl-muted)" }}>
-                <span className="inline-flex items-center gap-2">
-                  <Lock className="w-4 h-4" />
-                  <span>原稿零上传</span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <KeyRound className="w-4 h-4" />
-                  <span>离线激活</span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <FileCheck2 className="w-4 h-4" />
-                  <span>Win / macOS</span>
-                </span>
-              </div>
-
-              <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                按角色透明定价，无按款续费。
+              <p className="text-[14px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                按角色透明定价，无按款续费。支持 macOS 13+ 与 Windows 10/11。
               </p>
 
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-5 pt-2">
                 <button
                   type="button"
                   onClick={() => setDownloadOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 h-[44px] rounded-[6px] text-[13.5px] font-semibold cursor-pointer nl-press"
+                  className="inline-flex items-center gap-2 px-5 h-[44px] rounded-[4px] text-[13.5px] font-medium cursor-pointer nl-press"
                   style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
                 >
                   <span>查看桌面版进度</span>
@@ -1136,8 +1124,8 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => setPrivacyOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 h-[44px] rounded-[6px] text-[13px] font-medium cursor-pointer"
-                  style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
+                  className="text-[13.5px] underline underline-offset-4 cursor-pointer hover:opacity-75 transition-opacity"
+                  style={{ color: "var(--nl-second)" }}
                 >
                   隐私说明
                 </button>
@@ -1146,130 +1134,93 @@ export function HomePage() {
 
             <div className="lg:col-span-8">
               <div
-                className="rounded-[12px] p-5 sm:p-7"
+                className="divide-y"
                 style={{
-                  backgroundColor: "var(--nl-panel)",
-                  border: "1px solid var(--nl-faint)",
+                  borderTop: "1px solid var(--nl-line)",
+                  borderBottom: "1px solid var(--nl-line)",
+                  borderColor: "var(--nl-faint)",
                 }}
               >
-                <div className="hidden md:grid md:grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                  <span className="col-span-4 nl-mono tracking-[0.1em]">版本</span>
-                  <span className="col-span-5">包含</span>
-                  <span className="col-span-3 text-right">价格</span>
-                </div>
-
-                <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
-                  {[
-                    {
-                      plan: "包装印刷厂 / 印前美工",
-                      tierBadge: "免费入门",
-                      scope: "离线检错 · 带 SHA-256 指纹的整改签字单 PDF · 在线字高测算",
-                      mode: "¥0",
-                      featured: false,
-                    },
-                    {
-                      plan: "食品厂 / 品控 QA",
-                      tierBadge: "桌面离线买断版",
-                      scope: "PDF/X-1a 与 EPS 终稿 · AI / Win CDR 独立图层回填 · 2 台设备 · 1 年规则更新",
-                      mode: "¥399 买断",
-                      featured: true,
-                    },
-                    {
-                      plan: "品牌合规 / 大型 OEM",
-                      tierBadge: "企业多机版",
-                      scope: "5 席位起 · 本地 MCP / CLI 批量换标 · 支持对公合同与专票",
-                      mode: "¥1,680 / 年起",
-                      featured: false,
-                    },
-                  ].map((row) => (
-                    <div
-                      key={row.plan}
-                      className={`grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2.5 md:gap-4 px-4 py-6 relative ${row.featured ? "rounded-[8px] my-1.5" : ""}`}
-                      style={{
-                        backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
-                        borderColor: "var(--nl-faint)",
-                      }}
-                    >
-                      {row.featured && (
-                        <span
-                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full"
-                          style={{ backgroundColor: "var(--nl-accent)" }}
-                        />
-                      )}
-                      <div className="md:col-span-4 space-y-0.5">
-                        <div className="text-[15.5px] font-semibold">{row.plan}</div>
-                        <div className="nl-mono text-[11px]" style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-muted)" }}>
-                          {row.tierBadge}
-                        </div>
+                {[
+                  {
+                    plan: "包装印刷厂 / 印前美工",
+                    tierBadge: "免费入门",
+                    scope: "离线检错 · 带 SHA-256 指纹的整改签字单 PDF · 在线字高测算",
+                    mode: "¥0",
+                    featured: false,
+                  },
+                  {
+                    plan: "食品厂 / 品控 QA",
+                    tierBadge: "桌面离线买断版",
+                    scope: "PDF/X-1a 与 EPS 终稿 · AI / Win CDR 图层回填 · 2 台设备 · 1 年规则更新",
+                    mode: "¥399 买断",
+                    featured: true,
+                  },
+                  {
+                    plan: "品牌合规 / 大型 OEM",
+                    tierBadge: "企业多机版",
+                    scope: "5 席位起 · 本地 MCP / CLI 批量换标 · 支持对公合同与专票",
+                    mode: "¥1,680 / 年起",
+                    featured: false,
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.plan}
+                    className="grid grid-cols-1 md:grid-cols-12 items-start md:items-baseline gap-2.5 md:gap-6 py-7"
+                    style={{ borderColor: "var(--nl-faint)" }}
+                  >
+                    <div className="md:col-span-4 space-y-1">
+                      <div className="text-[16.5px] font-semibold tracking-[-0.01em]">{row.plan}</div>
+                      <div className="text-[12px]" style={{ color: row.featured ? "var(--nl-text)" : "var(--nl-muted)" }}>
+                        {row.tierBadge}
                       </div>
-                      <span className="md:col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                        {row.scope}
-                      </span>
-                      <span
-                        className="md:col-span-3 md:text-right nl-mono text-[13px] font-medium"
-                        style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-text)" }}
-                      >
-                        {row.mode}
-                      </span>
                     </div>
-                  ))}
-                </div>
-                <div
-                  className="mt-4 pt-4 px-4 flex flex-wrap items-center justify-between gap-3 text-[13px]"
-                  style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-second)" }}
-                >
-                  <span style={{ color: "var(--nl-muted)" }}>买断咨询 / 企业对公 / 使用反馈</span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div
-                      className="inline-flex items-center rounded-[6px] overflow-hidden"
-                      style={{ border: "1px solid var(--nl-line)", backgroundColor: "var(--nl-level)" }}
+                    <span className="md:col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                      {row.scope}
+                    </span>
+                    <span
+                      className="md:col-span-3 md:text-right nl-mono text-[15px] font-semibold whitespace-nowrap"
+                      style={{ color: "var(--nl-text)" }}
                     >
-                      <a
-                        href={`mailto:${CONTACT_INFO.email}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] nl-mono hover:opacity-85 transition-opacity"
-                        style={{ color: "var(--nl-text)" }}
-                        title="发送邮件"
-                      >
-                        <Mail className="w-3.5 h-3.5" style={{ color: "var(--nl-accent)" }} />
-                        <span>{CONTACT_INFO.email}</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => copyContact("email", CONTACT_INFO.email)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11.5px] cursor-pointer nl-press"
-                        style={{
-                          borderLeft: "1px solid var(--nl-faint)",
-                          color: copiedContact === "email" ? "var(--nl-ok)" : "var(--nl-muted)",
-                        }}
-                        aria-label="复制邮箱"
-                      >
-                        {copiedContact === "email" ? (
-                          <Check className="w-3.5 h-3.5" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                        <span>{copiedContact === "email" ? "已复制" : "复制"}</span>
-                      </button>
-                    </div>
+                      {row.mode}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-[13px]" style={{ color: "var(--nl-second)" }}>
+                <span style={{ color: "var(--nl-muted)" }}>买断咨询 · 对公采购 · 使用反馈</span>
+                <div className="flex flex-wrap items-center gap-5">
+                  <button
+                    type="button"
+                    onClick={() => copyContact("qq", CONTACT_INFO.qq)}
+                    className="inline-flex items-center gap-1.5 nl-mono cursor-pointer hover:opacity-75 transition-opacity"
+                    style={{ color: "var(--nl-text)" }}
+                    aria-label="复制 QQ 号"
+                  >
+                    <span>QQ {CONTACT_INFO.qq}</span>
+                    {copiedContact === "qq" ? (
+                      <Check className="w-3.5 h-3.5" style={{ color: "var(--nl-ok)" }} />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" style={{ color: "var(--nl-muted)" }} />
+                    )}
+                  </button>
+                  <div className="inline-flex items-center gap-2">
+                    <a
+                      href={`mailto:${CONTACT_INFO.email}`}
+                      className="nl-mono underline underline-offset-4 hover:opacity-75 transition-opacity"
+                      style={{ color: "var(--nl-text)" }}
+                    >
+                      {CONTACT_INFO.email}
+                    </a>
                     <button
                       type="button"
-                      onClick={() => copyContact("qq", CONTACT_INFO.qq)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-[12.5px] nl-mono cursor-pointer nl-press"
-                      style={{
-                        border: "1px solid var(--nl-line)",
-                        backgroundColor: "var(--nl-level)",
-                        color: "var(--nl-text)",
-                      }}
-                      title="点击复制 QQ 号"
-                      aria-label="复制 QQ 号"
+                      onClick={() => copyContact("email", CONTACT_INFO.email)}
+                      className="cursor-pointer hover:opacity-75 transition-opacity"
+                      style={{ color: copiedContact === "email" ? "var(--nl-ok)" : "var(--nl-muted)" }}
+                      aria-label="复制邮箱"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" style={{ color: "var(--nl-accent)" }} />
-                      <span>QQ {CONTACT_INFO.qq}</span>
-                      {copiedContact === "qq" ? (
-                        <Check className="w-3.5 h-3.5" style={{ color: "var(--nl-ok)" }} />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" style={{ color: "var(--nl-muted)" }} />
-                      )}
+                      {copiedContact === "email" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -1282,29 +1233,20 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* AI Workspace Integration (MCP & CLI) */}
-      <section className="max-w-[1328px] w-full mx-auto px-6 pb-20 lg:pb-24">
+      <section className="max-w-[1328px] w-full mx-auto px-6 pb-20 lg:pb-28">
         <details
           id="agent"
-          className="rounded-[12px] overflow-hidden"
           style={{
-            backgroundColor: "var(--nl-panel)",
-            border: "1px solid var(--nl-faint)",
+            borderTop: "1px solid var(--nl-line)",
+            borderBottom: "1px solid var(--nl-line)",
           }}
         >
           <summary
-            className="px-5 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none select-none text-[13.5px]"
+            className="py-5 flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none select-none text-[13.5px]"
             style={{ color: "var(--nl-second)" }}
           >
-            <div className="flex flex-wrap items-center gap-3">
-              <span
-                className="nl-mono text-[11px] px-2.5 py-0.5 rounded-[4px] font-medium"
-                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
-              >
-                开发者 / AI 接入
-              </span>
-              <span>WorkBuddy、Codex、Claude 与 Cursor 本地直连</span>
-            </div>
-            <span className="nl-mono text-[11.5px]" style={{ color: "var(--nl-muted)" }}>
+            <span>开发者 / AI 接入 — WorkBuddy、Codex、Claude 与 Cursor 本地直连</span>
+            <span className="nl-mono text-[12px]" style={{ color: "var(--nl-muted)" }}>
               展开 MCP / CLI ↓
             </span>
           </summary>

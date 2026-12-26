@@ -292,18 +292,23 @@ export const NutriLintScenarios: React.FC = () => {
   return (
     <section id="scenarios" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20 space-y-6">
       <div className="space-y-2">
-        <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-          适用角色与场景
-        </div>
+        <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+          适用角色
+        </p>
         <h2
-          className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]"
+          className="nl-serif text-[26px] sm:text-[34px] font-semibold tracking-[-0.015em]"
           style={{ color: "var(--nl-text)" }}
         >
-          无论是品控审稿、包装设计还是代工贴牌，一套软件直接打通。
+          按你的工作方式切入。
         </h2>
       </div>
 
-      <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="适用角色切换">
+      <div
+        className="flex flex-wrap gap-6"
+        role="tablist"
+        aria-label="适用角色切换"
+        style={{ borderBottom: "1px solid var(--nl-faint)" }}
+      >
         {SCENARIOS.map((item) => {
           const active = item.id === selected;
           return (
@@ -313,11 +318,10 @@ export const NutriLintScenarios: React.FC = () => {
               role="tab"
               aria-selected={active}
               onClick={() => setSelected(item.id)}
-              className="px-4 py-2.5 rounded-[8px] text-[13.5px] font-medium cursor-pointer nl-press"
+              className="pb-3.5 text-[14.5px] font-medium cursor-pointer transition-colors -mb-[1px]"
               style={{
-                border: "1px solid var(--nl-line)",
-                backgroundColor: active ? "var(--nl-button)" : "var(--nl-panel)",
-                color: active ? "var(--nl-on-button)" : "var(--nl-text)",
+                borderBottom: active ? "2px solid var(--nl-text)" : "2px solid transparent",
+                color: active ? "var(--nl-text)" : "var(--nl-muted)",
               }}
             >
               {item.tab}
@@ -328,39 +332,39 @@ export const NutriLintScenarios: React.FC = () => {
 
       <div
         role="tabpanel"
-        className="rounded-[10px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center lg:min-h-[228px]"
-        style={{
-          backgroundColor: "var(--nl-panel)",
-          border: "1px solid var(--nl-faint)",
-        }}
+        className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
       >
-        <div className="lg:col-span-7 space-y-3">
-          <div className="nl-mono text-[11.5px]" style={{ color: "var(--nl-accent)" }}>
+        <div className="lg:col-span-7 space-y-3.5">
+          <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
             {current.kicker}
-          </div>
-          <h3 className="nl-serif text-[22px] sm:text-[26px] font-semibold leading-snug">
+          </p>
+          <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug tracking-[-0.015em]">
             {current.title}
           </h3>
-          <p className="text-[14px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+          <p className="text-[14.5px] leading-[1.75] max-w-[540px]" style={{ color: "var(--nl-second)" }}>
             {current.desc}
           </p>
         </div>
 
-        <div className="lg:col-span-5 grid gap-3">
+        <dl
+          className="lg:col-span-5 divide-y"
+          style={{
+            borderTop: "1px solid var(--nl-faint)",
+            borderBottom: "1px solid var(--nl-faint)",
+            borderColor: "var(--nl-faint)",
+          }}
+        >
           {current.metrics.map((m) => (
             <div
               key={m.label}
-              className="px-4 py-3.5 rounded-[8px] flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 text-[13px]"
-              style={{
-                backgroundColor: "var(--nl-well)",
-                border: "1px solid var(--nl-faint)",
-              }}
+              className="py-4 flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 text-[13.5px]"
+              style={{ borderColor: "var(--nl-faint)" }}
             >
-              <span className="text-[12px] sm:text-[13px]" style={{ color: "var(--nl-muted)" }}>{m.label}</span>
-              <strong className="sm:text-right" style={{ color: "var(--nl-text)" }}>{m.value}</strong>
+              <dt style={{ color: "var(--nl-muted)" }}>{m.label}</dt>
+              <dd className="font-medium sm:text-right" style={{ color: "var(--nl-text)" }}>{m.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );
@@ -694,50 +698,36 @@ export const NutriLintContactModal: React.FC<{
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="nl-mono text-[11px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-              CONTACT
-            </div>
             <h3 className="nl-serif text-[24px] font-semibold leading-tight">联系我们</h3>
             <p className="text-[13.5px]" style={{ color: "var(--nl-second)" }}>
-              买断咨询、企业对公合同与开票、功能建议或问题反馈
+              买断咨询、企业对公与开票、问题反馈
             </p>
           </div>
           <button
             type="button"
             aria-label="关闭联系我们"
             onClick={onClose}
-            className="p-1.5 rounded-[6px] cursor-pointer shrink-0"
+            className="p-1.5 rounded-[4px] cursor-pointer shrink-0"
             style={{ border: "1px solid var(--nl-line)", color: "var(--nl-second)" }}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="space-y-3">
-          <div
-            className="rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3"
-            style={{ backgroundColor: "var(--nl-level)", border: "1px solid var(--nl-line)" }}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0"
-                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
-              >
-                <MessageCircle className="w-5 h-5" />
+        <div className="divide-y" style={{ borderTop: "1px solid var(--nl-faint)", borderBottom: "1px solid var(--nl-faint)", borderColor: "var(--nl-faint)" }}>
+          <div className="py-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                QQ
               </div>
-              <div className="min-w-0">
-                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                  QQ 联系（推荐，响应更快）
-                </div>
-                <div className="nl-mono text-[16px] font-semibold tracking-wide truncate">
-                  {CONTACT_INFO.qq}
-                </div>
+              <div className="nl-mono text-[17px] font-semibold tracking-wide mt-0.5">
+                {CONTACT_INFO.qq}
               </div>
             </div>
             <button
               type="button"
               onClick={() => copy("qq", CONTACT_INFO.qq)}
-              className="inline-flex items-center gap-1.5 px-3.5 h-[36px] rounded-[6px] text-[13px] font-semibold cursor-pointer nl-press shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 h-[36px] rounded-[4px] text-[13px] font-medium cursor-pointer nl-press shrink-0"
               style={{
                 backgroundColor: copied === "qq" ? "var(--nl-ok)" : "var(--nl-button)",
                 color: copied === "qq" ? "#0b1411" : "var(--nl-on-button)",
@@ -748,45 +738,30 @@ export const NutriLintContactModal: React.FC<{
             </button>
           </div>
 
-          <div
-            className="rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3"
-            style={{ backgroundColor: "var(--nl-level)", border: "1px solid var(--nl-line)" }}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0"
-                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
-              >
-                <Mail className="w-5 h-5" />
+          <div className="py-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                邮箱
               </div>
-              <div className="min-w-0">
-                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                  电子邮箱
-                </div>
-                <div className="nl-mono text-[14.5px] font-semibold truncate">
-                  {CONTACT_INFO.email}
-                </div>
+              <div className="nl-mono text-[15px] font-semibold truncate mt-0.5">
+                {CONTACT_INFO.email}
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => copy("email", CONTACT_INFO.email)}
-                className="inline-flex items-center gap-1.5 px-3 h-[36px] rounded-[6px] text-[12.5px] font-medium cursor-pointer nl-press"
-                style={{
-                  border: "1px solid var(--nl-line)",
-                  color: copied === "email" ? "var(--nl-ok)" : "var(--nl-text)",
-                }}
+                className="text-[13px] cursor-pointer underline underline-offset-4 hover:opacity-75 transition-opacity"
+                style={{ color: copied === "email" ? "var(--nl-ok)" : "var(--nl-second)" }}
               >
-                {copied === "email" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied === "email" ? "已复制" : "复制"}</span>
+                {copied === "email" ? "已复制" : "复制"}
               </button>
               <a
                 href={`mailto:${CONTACT_INFO.email}`}
-                className="inline-flex items-center gap-1 px-3.5 h-[36px] rounded-[6px] text-[12.5px] font-semibold"
+                className="inline-flex items-center gap-1 px-4 h-[36px] rounded-[4px] text-[13px] font-medium"
                 style={{
-                  backgroundColor: "var(--nl-button)",
-                  color: "var(--nl-on-button)",
+                  border: "1px solid var(--nl-line)",
+                  color: "var(--nl-text)",
                 }}
               >
                 <span>发邮件</span>
@@ -796,13 +771,9 @@ export const NutriLintContactModal: React.FC<{
           </div>
         </div>
 
-        <div
-          className="pt-3.5 text-[12.5px] flex items-start gap-2"
-          style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
-        >
-          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--nl-ok)" }} />
-          <span>咨询无需发送保密配方或未上市包装原稿，描述问题或脱敏截图即可获得协助。</span>
-        </div>
+        <p className="text-[12.5px] leading-relaxed" style={{ color: "var(--nl-muted)" }}>
+          无需发送保密配方或未上市原稿，描述问题或脱敏截图即可。
+        </p>
       </div>
     </div>
   );
