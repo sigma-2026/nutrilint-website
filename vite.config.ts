@@ -16,6 +16,13 @@ function nutrilintSeoPlugin(): Plugin {
         name: "食标尺 NutriLint",
         url: `${siteUrl}/`,
         logo: `${siteUrl}/icon.svg`,
+        email: "2534004904@qq.com",
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "2534004904@qq.com",
+          availableLanguage: "zh-CN",
+        },
       },
       {
         "@type": "WebSite",

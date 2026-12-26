@@ -275,7 +275,7 @@ function renderFooter(icpRecord: string): string {
   const icpHtml = icpRecord
     ? `<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">${escHtml(icpRecord)}</a>`
     : "";
-  return `<footer><span>食标尺 NutriLint · 离线桌面软件</span><a href="/">官网首页</a><a href="/guides/">合规指南</a><a href="/#toolbox">免费工具</a><a href="/#buyout">¥399 买断</a><a href="/llms.txt">llms.txt</a>${icpHtml}</footer>`;
+  return `<footer><span>食标尺 NutriLint · 离线桌面软件</span><a href="/">官网首页</a><a href="/guides/">合规指南</a><a href="/#toolbox">免费工具</a><a href="/#buyout">¥399 买断</a><a href="mailto:2534004904@qq.com">2534004904@qq.com</a><span>QQ 2534004904</span><a href="/llms.txt">llms.txt</a>${icpHtml}</footer>`;
 }
 
 export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: string): string {

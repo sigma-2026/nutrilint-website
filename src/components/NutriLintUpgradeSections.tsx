@@ -1,4 +1,5 @@
 import { releaseSignup } from "../lib/releaseSignup";
+import { CONTACT_INFO } from "../lib/contactInfo";
 import {
   BUYOUT_URL,
   HAS_LIVE_DOWNLOADS,
@@ -628,7 +629,19 @@ export const NutriLintDownloadModal: React.FC<{
         >
           <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--nl-ok)" }} />
           <span>
-            免费体验版内置示例配方，安装即用无需注册账号；商业买断版（¥399，含 2 台设备与 1 年国标免费更新，期满旧版永久离线可用）在软件内输入离线激活码即可解锁全量印前导出与 AI / CDR 直连。
+            免费体验版内置示例配方，安装即用无需注册账号；商业买断版（¥399，含 2 台设备与 1 年国标免费更新，期满旧版永久离线可用）在软件内输入离线激活码即可解锁全量印前导出与 AI / CDR 直连。买断咨询或对公采购请联系{" "}
+            <a
+              href={`mailto:${CONTACT_INFO.email}`}
+              className="underline underline-offset-2"
+              style={{ color: "var(--nl-text)" }}
+            >
+              {CONTACT_INFO.email}
+            </a>{" "}
+            / QQ{" "}
+            <span className="nl-mono" style={{ color: "var(--nl-text)" }}>
+              {CONTACT_INFO.qq}
+            </span>
+            。
           </span>
         </div>
       </div>

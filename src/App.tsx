@@ -1,5 +1,6 @@
 import { IngredientProof, FlavorPress } from "./components/LabelEditions";
 import { icpRecord } from "./lib/icpRecord";
+import { CONTACT_INFO } from "./lib/contactInfo";
 import { PrintWalkthrough } from "./components/PrintWalkthrough";
 import { SampleReportsSection } from "./components/SampleReportsSection";
 import {PressStudio} from "./components/PressStudio.tsx";
@@ -31,13 +32,17 @@ import {
 import {
   AlertOctagon,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   Cpu,
   FileCheck2,
   KeyRound,
   Layers,
   Lock,
+  Mail,
   Menu,
+  MessageCircle,
   Ruler,
   ScanSearch,
   ShieldCheck,
@@ -212,6 +217,12 @@ export function HomePage() {
   const [activeTool, setActiveTool] = useState<"none" | "caliper" | "screener">("caliper");
   const [agentTab, setAgentTab] = useState<AgentTabId>("mcp");
   const [copiedCmd, setCopiedCmd] = useState<boolean>(false);
+  const [copiedContact, setCopiedContact] = useState<"email" | "qq" | null>(null);
+  const copyContact = (kind: "email" | "qq", value: string) => {
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedContact(kind);
+    window.setTimeout(() => setCopiedContact((cur) => (cur === kind ? null : cur)), 1800);
+  };
   const [simLines, setSimLines] = useState<number>(0);
   const [downloadOpen, setDownloadOpen] = useState<boolean>(false);
   const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
@@ -1182,6 +1193,65 @@ export function HomePage() {
                     </div>
                   ))}
                 </div>
+                <div
+                  className="mt-4 pt-4 px-4 flex flex-wrap items-center justify-between gap-3 text-[13px]"
+                  style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-second)" }}
+                >
+                  <span style={{ color: "var(--nl-muted)" }}>买断咨询 / 企业对公 / 使用反馈</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      className="inline-flex items-center rounded-[6px] overflow-hidden"
+                      style={{ border: "1px solid var(--nl-line)", backgroundColor: "var(--nl-level)" }}
+                    >
+                      <a
+                        href={`mailto:${CONTACT_INFO.email}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] nl-mono hover:opacity-85 transition-opacity"
+                        style={{ color: "var(--nl-text)" }}
+                        title="发送邮件"
+                      >
+                        <Mail className="w-3.5 h-3.5" style={{ color: "var(--nl-accent)" }} />
+                        <span>{CONTACT_INFO.email}</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => copyContact("email", CONTACT_INFO.email)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11.5px] cursor-pointer nl-press"
+                        style={{
+                          borderLeft: "1px solid var(--nl-faint)",
+                          color: copiedContact === "email" ? "var(--nl-ok)" : "var(--nl-muted)",
+                        }}
+                        aria-label="复制邮箱"
+                      >
+                        {copiedContact === "email" ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        <span>{copiedContact === "email" ? "已复制" : "复制"}</span>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyContact("qq", CONTACT_INFO.qq)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-[12.5px] nl-mono cursor-pointer nl-press"
+                      style={{
+                        border: "1px solid var(--nl-line)",
+                        backgroundColor: "var(--nl-level)",
+                        color: "var(--nl-text)",
+                      }}
+                      title="点击复制 QQ 号"
+                      aria-label="复制 QQ 号"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" style={{ color: "var(--nl-accent)" }} />
+                      <span>QQ {CONTACT_INFO.qq}</span>
+                      {copiedContact === "qq" ? (
+                        <Check className="w-3.5 h-3.5" style={{ color: "var(--nl-ok)" }} />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" style={{ color: "var(--nl-muted)" }} />
+                      )}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1340,7 +1410,7 @@ export function HomePage() {
       </main>
 
       {view !== "home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#">返回首页</a><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#buyout">桌面买断</a></nav>}
-      <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="/guides/">合规指南</a><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
+      <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="/guides/">合规指南</a><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button><a href={`mailto:${CONTACT_INFO.email}`} title="发送邮件">{CONTACT_INFO.email}</a><button type="button" onClick={()=>copyContact("qq", CONTACT_INFO.qq)} title="点击复制 QQ 号">{copiedContact === "qq" ? `QQ 已复制` : `QQ ${CONTACT_INFO.qq}`}</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
       <NutriLintDownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
       <NutriLintPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>
