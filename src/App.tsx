@@ -42,8 +42,10 @@ import {
   ScanSearch,
   ShieldCheck,
   Terminal,
+  Upload,
   X,
 } from "lucide-react";
+import { measureUploadedFontFile, type MeasuredFontMetrics } from "./lib/fontCaliper";
 
 interface QuickScreenHit {
   term: string;
@@ -111,30 +113,30 @@ const ENGINE_CAPABILITIES = [
   {
     code: "01 / 法规核验",
     icon: ShieldCheck,
-    title: "按适用标准核对标签",
-    tag: "按公式精算 · 逐条给依据",
-    desc: "自动拦截禁用添加剂、违禁称谓、零添加红线与隐蔽致敏原。",
+    title: "六大国标离线精算与定责单",
+    tag: "逐条引条款 · 免费出签字单",
+    desc: "自动拦截禁用添加剂、12.1 违禁称谓、零添加红线与隐蔽致敏原，1 键导出带 SHA-256 指纹的甲方整改与签字确认单 PDF。",
   },
   {
     code: "02 / 印前直出",
     icon: Layers,
     title: "直接生成印刷厂可用的矢量终稿",
-    tag: "印前标准 PDF / EPS",
-    desc: "实心字高自动反算、纯黑防重影、白墨铺底、扫码不糊码一步到位。",
+    tag: "PDF/X-1a · EPS 矢量",
+    desc: "实心字高自动反算、纯黑 K100 叠印防重影、白墨铺底、扫码不糊码一步到位。",
   },
   {
     code: "03 / 设计师桥接",
     icon: Cpu,
-    title: "本地预检与 AI / CDR 一键回填",
-    tag: "原稿不上传 · 可一步撤销",
-    desc: "本地扫描刀版字高，改好后一键放进 Illustrator / CorelDRAW 独立图层。",
+    title: "AI / CDR 非破坏性独立图层回填",
+    tag: "保原图层专色 · CDR 限 Win",
+    desc: "本地扫描刀版字高，改好后一键嵌入 Illustrator（macOS/Win）或 CorelDRAW（仅限 Windows X7–2026）独立图层，不改动原有专色刀线与工作图层。",
   },
   {
-    code: "04 / 批量制版",
+    code: "04 / AI 协同与换标",
     icon: Terminal,
-    title: "多口味系列一键批量出稿",
-    tag: "8 个口味 1 秒内出齐",
-    desc: "一次维护基础配方，全系列口味同步合规检查并输出印前终稿。",
+    title: "多口味批产与 2025→2027 换标矩阵",
+    tag: "MCP · CLI · 人工签发护栏",
+    desc: "既可在桌面端多口味批量出稿，也可通过统一 MCP / CLI 批量扫描 SKU 换标差距，所有法定实质修改须经人工签发。",
   },
 ];
 
@@ -142,35 +144,35 @@ const AGENT_TABS = [
   {
     id: "mcp",
     label: "接入 WorkBuddy / Codex / Claude (MCP)",
-    caption: "不用切换到新软件，也不用手动抄配方：把食标尺接入你常用的 WorkBuddy、Codex、Claude 或 Cursor，直接读取现有产品配方表与包装文件夹，自动跑完国标核验并生成标签终稿。",
-    code: "nutrilint mcp\n# 添加到 WorkBuddy / Codex / Claude 的 MCP 配置，直接复用本地配方与刀版目录",
+    caption: "不用切换到新软件，也不用手动抄配方：把食标尺接入你常用的 WorkBuddy、Codex、Claude 或 Cursor，自动读取协议与本地配方目录，跑完国标核验后交由人工复核签发。",
+    code: "# 1) 输出 Agent 自发现协议与全部 CLI/MCP 命令 Schema\nnutrilint agent-guide --format json\n# 2) 在 WorkBuddy / Codex / Claude MCP 配置中启动本机服务（企业多机版）\nnutrilint-mcp",
     simLatency: "1.9 ms · 本机直连",
     simLines: [
-      "← 已接入本地食标尺能力：支持六大国标核验、字高反算、AI/CDR 推送",
-      '→ call audit_label({ "sku": "butter-cookie-250g" })',
-      '← { "verdict": "BLOCK", "fixable_auto": true, "scope": "全标签终稿" }',
+      "← 已加载食标尺 V2 统一协议：支持 ingest / audit / batch-audit / migrate-2025 / preflight / compile / license-status",
+      '→ call audit_label({ "spec_path": "./specs/cookie.json", "as_of": "2027-03-16" })',
+      '← { "verdict": "BLOCK", "auto_layout": 1, "human_signoff_required": 2 }',
     ],
   },
   {
-    id: "audit",
-    label: "命令行国标核验 (CLI)",
-    caption: "习惯在 Codex 或终端里处理配方表？一行命令直接对本地产品文件完成六大国标核验与字高反算，无需打开界面重复录入。",
-    code: "nutrilint audit-label --input ./cookie_spec.json --json\nnutrilint calc-solid-height --font source_han_sans_regular --target-mm 3.0",
-    simLatency: "4.6 ms · 本机离线",
+    id: "migrate",
+    label: "2025→2027 批量换标矩阵 (CLI)",
+    caption: "面对 50–300 个老 SKU 换标，先将配方与文本结构化并由人工补齐法定项，再按 2027-03-16 新国标生效日批量扫描全目录，自动区分版式补正与须人工签发的法定实质项。",
+    code: "nutrilint ingest ./raw_formula.txt --out ./specs/cookie_draft.json\n# 人工补齐缺失法定字段并确认后，再执行 2025→2027 批量换标扫描\nnutrilint migrate-2025 ./specs --as-of 2027-03-16 --emit-patches ./patches",
+    simLatency: "11.4 ms · 本机离线",
     simLines: [
-      '{ "blocks": 3, "warns": 1, "rules": ["GB7718_ZERO_ADD", "GB2760_TABLE_A1", "SAMR113_ENTRUSTED"] }',
-      '{ "recommended_pt": 12.11, "solid_height_mm": 3.09, "safety_margin": "+3%" }',
+      '{ "target_as_of": "2027-03-16", "total": 48, "summary": { "ready": 15, "needs_layout_fix": 14, "needs_copy_signoff": 12, "needs_formulation_change": 7 } }',
+      '✓ 已向 ./patches 输出 48 份按 auto_layout / human_signoff_required 分级的换标清单',
     ],
   },
   {
-    id: "preflight",
-    label: "印前预检与 AI / CDR 回填",
-    caption: "直接对现有包装刀版 PDF 查实印字高，确认无误后一键推送到当前打开的 Illustrator / CorelDRAW 独立图层。",
-    code: "nutrilint preflight-pdf --file ./dieline_v3.pdf --json\nnutrilint bridge-push-illustrator --spec ./cookie_spec.json --full-label",
-    simLatency: "17 ms · 本地直连",
+    id: "compile",
+    label: "印前预检与批量终稿编译 (CLI)",
+    caption: "直接对现有包装刀版 PDF/AI 查实印字高与色彩模式；带有效授权令牌后，将签发通过的规格目录批量编译为印刷厂可用的 PDF/X-1a 与 EPS 矢量终稿。",
+    code: "nutrilint preflight ./dieline_v3.pdf\nNUTRILINT_LICENSE_TOKEN=NL4-XXXX nutrilint compile --batch ./specs --out ./out --unlock",
+    simLatency: "19.2 ms · 本地离线",
     simLines: [
-      "✓ 实印字高核验通过：生产日期 3.09mm · 正文 2.06mm · 缺字 0 处",
-      "✓ 已推送到 Illustrator 独立图层（支持 Ctrl+Z 一步撤销）",
+      "✓ 实印字高预检通过：生产日期 3.09mm · 正文 2.06mm · 缺字 0 处",
+      '✓ 批量编译完成：{ "ok": true, "unlocked": true, "succeeded": 8, "sample_files": ["out/原味曲奇_print.pdf", "out/原味曲奇_print.eps"] }',
     ],
   },
 ] as const;
@@ -216,6 +218,10 @@ export function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const [fontPreset, setFontPreset] = useState<string>("source_han_sans_regular");
+  const [measuredFont, setMeasuredFont] = useState<MeasuredFontMetrics | null>(null);
+  const [fontMeasureError, setFontMeasureError] = useState<string | null>(null);
+  const [fontMeasuring, setFontMeasuring] = useState<boolean>(false);
+  const [fontDragOver, setFontDragOver] = useState<boolean>(false);
   const [targetMm, setTargetMm] = useState<number>(3.0);
   const [charKind, setCharKind] = useState<"digit" | "cjk">("digit");
 
@@ -223,26 +229,53 @@ export function HomePage() {
     "零添加黄油曲奇饼干 · 杭州食尚品牌管理有限公司 监制 总经销 · 配料：小麦粉、稀奶油、酪蛋白酸钠、脱氢乙酸钠"
   );
 
+  const handleUploadFontFile = async (file: File | null | undefined) => {
+    if (!file) return;
+    setFontMeasuring(true);
+    setFontMeasureError(null);
+    try {
+      const metrics = await measureUploadedFontFile(file);
+      setMeasuredFont(metrics);
+    } catch (err) {
+      setFontMeasureError(err instanceof Error ? err.message : "字体解析失败，请检查文件格式");
+    } finally {
+      setFontMeasuring(false);
+    }
+  };
+
   const fontCalc = useMemo(() => {
     const presetObj =
       FONT_PRESETS_PUBLIC_COEFFICIENTS.find((f) => f.id === fontPreset) ??
       FONT_PRESETS_PUBLIC_COEFFICIENTS[0];
-    const k = charKind === "digit" ? presetObj.kDigit : presetObj.kCjk;
+    const measuredK = measuredFont
+      ? charKind === "digit"
+        ? measuredFont.kDigit
+        : measuredFont.kCjk
+      : null;
+    const presetK = charKind === "digit" ? presetObj.kDigit : presetObj.kCjk;
+    const k = measuredK ?? presetK;
+    const usingPresetFallback = Boolean(measuredFont && measuredK === null);
     const naiveActual = Math.round(targetMm * k * 100) / 100;
     const recMm = Math.round((targetMm / k) * 1.03 * 100) / 100;
     const recPt = Math.round(((recMm * 72) / 25.4) * 100) / 100;
+    const charLabel = charKind === "digit" ? "数字（0–9）" : "常用汉字";
     return {
-      font_preset: fontPreset,
+      font_preset: measuredFont ? measuredFont.fontName : fontPreset,
+      is_measured: Boolean(measuredFont && !usingPresetFallback),
+      using_preset_fallback: usingPresetFallback,
       solid_factor_k: k,
       target_solid_mm: targetMm,
       naive_nominal_actual_mm: naiveActual,
       recommended_nominal_mm: recMm,
       recommended_pt: recPt,
       safety_margin_percent: 3.0,
-      disclaimer:
-        "结果按所选字体、字符和目标高度估算，并预留 3% 余量。实际印刷还受纸张、油墨与工艺影响，发印前请核对打样。",
+      disclaimer: usingPresetFallback
+        ? `所上传字体「${measuredFont?.fontName}」缺少可用${charLabel}字形，当前暂按预设「${presetObj.label}」系数（k=${presetK.toFixed(3)}）估算；请勿将该估算值当作实测结果。`
+        : measuredFont
+          ? `已通过浏览器本地真实字形轮廓（UPM ${measuredFont.unitsPerEm}）实测 ${measuredFont.fontName}，取保守 p25 实心系数并预留 3% 印前冗余；字体文件零上传。`
+          : "结果按所选字体、字符和目标高度估算，并预留 3% 余量。实际印刷还受纸张、油墨与工艺影响，发印前请核对打样。",
     };
-  }, [fontPreset, targetMm, charKind]);
+  }, [fontPreset, measuredFont, targetMm, charKind]);
 
   const screenResult = useMemo(() => quickScreenText(screenInput), [screenInput]);
   const currentAgent = AGENT_TABS.find((t) => t.id === agentTab) ?? AGENT_TABS[0];
@@ -374,7 +407,11 @@ export function HomePage() {
             setTarget={setTargetMm}
             pt={fontCalc.recommended_pt}
             factor={fontCalc.solid_factor_k}
-            fontLabel={(FONT_PRESETS_PUBLIC_COEFFICIENTS.find((f) => f.id === fontPreset)?.label ?? "").split("（")[0]}
+            fontLabel={
+              measuredFont
+                ? measuredFont.fontName
+                : (FONT_PRESETS_PUBLIC_COEFFICIENTS.find((f) => f.id === fontPreset)?.label ?? "").split("（")[0]
+            }
             showTool={() => setActiveTool("caliper")}
           />
           <SampleReportsSection
@@ -665,13 +702,18 @@ export function HomePage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-[12px] mb-1.5" style={{ color: "var(--nl-muted)" }}>
-                    字体实心系数
+                <div className="space-y-2">
+                  <label className="block text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                    字体实心系数（支持本地实测 .ttf/.otf/.woff）
                   </label>
                   <select
-                    value={fontPreset}
-                    onChange={(e) => setFontPreset(e.target.value)}
+                    value={measuredFont ? "__custom__" : fontPreset}
+                    onChange={(e) => {
+                      if (e.target.value === "__custom__") return;
+                      setMeasuredFont(null);
+                      setFontMeasureError(null);
+                      setFontPreset(e.target.value);
+                    }}
                     className="w-full px-3 py-2 rounded-[6px] text-[13px]"
                     style={{
                       backgroundColor: "var(--nl-well)",
@@ -679,12 +721,87 @@ export function HomePage() {
                       color: "var(--nl-text)",
                     }}
                   >
+                    {measuredFont && (
+                      <option value="__custom__">
+                        [实测] {measuredFont.fontName} (数字 k={measuredFont.kDigit !== null ? measuredFont.kDigit : "无"} / 汉字 k={measuredFont.kCjk !== null ? measuredFont.kCjk : "无"})
+                      </option>
+                    )}
                     {FONT_PRESETS_PUBLIC_COEFFICIENTS.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.label}
                       </option>
                     ))}
                   </select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setFontDragOver(true);
+                      }}
+                      onDragLeave={() => setFontDragOver(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setFontDragOver(false);
+                        void handleUploadFontFile(e.dataTransfer.files?.[0]);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] text-[11.5px] font-medium cursor-pointer transition-colors"
+                      style={{
+                        backgroundColor: fontDragOver ? "var(--nl-wash)" : "var(--nl-well)",
+                        border: fontDragOver ? "1px dashed var(--nl-accent)" : "1px solid var(--nl-line)",
+                        color: fontDragOver ? "var(--nl-accent)" : "var(--nl-text)",
+                      }}
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>
+                        {fontMeasuring
+                          ? "解析字形中…"
+                          : fontDragOver
+                            ? "松开以实测该字体"
+                            : "拖入/选择本地字体实测"}
+                      </span>
+                      <input
+                        type="file"
+                        accept=".ttf,.otf,.woff,.woff2"
+                        className="sr-only"
+                        onChange={(e) => {
+                          void handleUploadFontFile(e.target.files?.[0]);
+                          e.currentTarget.value = "";
+                        }}
+                      />
+                    </label>
+                    {measuredFont && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMeasuredFont(null);
+                          setFontMeasureError(null);
+                        }}
+                        className="text-[11px] underline cursor-pointer"
+                        style={{ color: "var(--nl-muted)" }}
+                      >
+                        恢复预设
+                      </button>
+                    )}
+                  </div>
+                  {fontMeasureError && (
+                    <p className="text-[11px]" style={{ color: "var(--nl-accent)" }}>
+                      {fontMeasureError}
+                    </p>
+                  )}
+                  {measuredFont && measuredFont.warnings.length > 0 && (
+                    <div className="space-y-1">
+                      {measuredFont.warnings.map((w, idx) => (
+                        <p key={idx} className="text-[11px] leading-snug" style={{ color: "var(--nl-warn)" }}>
+                          ⚠ {w}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  {fontCalc.using_preset_fallback && (
+                    <p className="text-[11px] leading-snug" style={{ color: "var(--nl-accent)" }}>
+                      当前字符类型未在该字体中测得有效字形，已明确退回预设系数估算。
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -971,7 +1088,7 @@ export function HomePage() {
               </div>
 
               <p className="text-[13px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                个人版 ¥399，含两台设备和一年规则更新。到期后可继续使用已有版本。
+                按角色分层透明定价：印刷厂免费出定责签字单，食品厂 ¥399 单机买断（含 2 台设备与 1 年 2027 新国标规则更新），品牌团队支持多机与 MCP / CLI 批量换标集成。
               </p>
 
               <div className="flex flex-wrap gap-3 pt-1">
@@ -1003,8 +1120,8 @@ export function HomePage() {
                   border: "1px solid var(--nl-faint)",
                 }}
               >
-                <div className="grid grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                  <span className="col-span-4 nl-mono tracking-[0.1em]">版本</span>
+                <div className="hidden md:grid md:grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  <span className="col-span-4 nl-mono tracking-[0.1em]">适用角色与版本</span>
                   <span className="col-span-5">核心能力与交付范围</span>
                   <span className="col-span-3 text-right">透明价格</span>
                 </div>
@@ -1012,27 +1129,30 @@ export function HomePage() {
                 <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
                   {[
                     {
-                      plan: "免费预检体验",
-                      scope: "网页端支持自有配方实时快筛与字高反算 · 桌面版内置示例配方完整体验",
+                      plan: "包装印刷厂 / 印前美工",
+                      tierBadge: "免费入门",
+                      scope: "自有配方免费 30 秒离线检错 + 1 键生成可打印/导出 PDF 甲方整改与签字确认单（含规则版本与 SHA-256 指纹定责）· 网页端字高反算与红线快筛 · 桌面版可免费生成带水印样稿并体验内置示例全流程",
                       mode: "¥0 · 免费使用",
                       featured: false,
                     },
                     {
-                      plan: "V1.0 桌面离线买断版",
-                      scope: "全标签印前终稿 · AI/CDR 一键回填 · 多口味批量出稿 · 含 2 台设备与 1 年国标免费更新（期满旧版永久离线可用）",
+                      plan: "食品厂 / 品控 QA",
+                      tierBadge: "桌面离线买断版",
+                      scope: "无水印 PDF/X-1a 与 EPS 印刷终稿 · AI（macOS/Win）与 CDR（仅限 Windows X7–2026）非破坏性独立图层一键回填 · 多口味批量出稿 · 含 2 台设备与 1 年 2027 新国标规则更新（期满旧版永久离线可用）",
                       mode: "¥399 一次买断",
                       featured: true,
                     },
                     {
-                      plan: "包装工作室 / 企业多机",
-                      scope: "5 席位起 · 统一印前模板 · 工作流对接 · 支持对公合同与增值税专票",
+                      plan: "品牌合规团队 / 大型 OEM",
+                      tierBadge: "企业多机版",
+                      scope: "含桌面买断版全部功能 · 5 席位起 · 本地 MCP Server 与 Headless CLI（2025→2027 批量换标矩阵 + 人工签发分级补丁）· 统一印前模板 · 支持对公合同与增值税专票",
                       mode: "¥1,680 / 年起",
                       featured: false,
                     },
                   ].map((row) => (
                     <div
                       key={row.plan}
-                      className={`grid grid-cols-12 items-center gap-2 px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
+                      className={`grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2.5 md:gap-2 px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
                       style={{
                         backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
                         borderColor: "var(--nl-faint)",
@@ -1044,12 +1164,17 @@ export function HomePage() {
                           style={{ backgroundColor: "var(--nl-accent)" }}
                         />
                       )}
-                      <span className="col-span-4 text-[15.5px] font-semibold">{row.plan}</span>
-                      <span className="col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                      <div className="md:col-span-4 space-y-0.5">
+                        <div className="text-[15.5px] font-semibold">{row.plan}</div>
+                        <div className="nl-mono text-[11px]" style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-muted)" }}>
+                          {row.tierBadge}
+                        </div>
+                      </div>
+                      <span className="md:col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
                         {row.scope}
                       </span>
                       <span
-                        className="col-span-3 text-right nl-mono text-[13px] font-medium"
+                        className="md:col-span-3 md:text-right nl-mono text-[13px] font-medium"
                         style={{ color: row.featured ? "var(--nl-accent)" : "var(--nl-text)" }}
                       >
                         {row.mode}
