@@ -346,18 +346,18 @@ export const NutriLintScenarios: React.FC = () => {
           </p>
         </div>
 
-        <div className="lg:col-span-5 grid gap-2.5">
+        <div className="lg:col-span-5 grid gap-3">
           {current.metrics.map((m) => (
             <div
               key={m.label}
-              className="px-4 py-3 rounded-[8px] flex items-center justify-between gap-3 text-[13px]"
+              className="px-4 py-3.5 rounded-[8px] flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 text-[13px]"
               style={{
                 backgroundColor: "var(--nl-well)",
                 border: "1px solid var(--nl-faint)",
               }}
             >
-              <span style={{ color: "var(--nl-muted)" }}>{m.label}</span>
-              <strong style={{ color: "var(--nl-text)" }}>{m.value}</strong>
+              <span className="text-[12px] sm:text-[13px]" style={{ color: "var(--nl-muted)" }}>{m.label}</span>
+              <strong className="sm:text-right" style={{ color: "var(--nl-text)" }}>{m.value}</strong>
             </div>
           ))}
         </div>

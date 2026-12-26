@@ -43,7 +43,23 @@
   }
   .nl-pressroom .nl-instrument,
   .nl-flat-mount {
-    height: clamp(253px, 64vw, 352px);
+    height: auto;
+    min-height: 0;
+  }
+  .nl-pressroom .nl-instrument {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nl-pressroom .nl-object,
+  .nl-pressroom .nl-gauge {
+    min-height: 250px;
+    padding: 20px 16px;
+  }
+  .nl-pressroom .nl-gauge {
+    border-left: 0;
+    border-top: 1px solid var(--nl-line);
+  }
+  .nl-flat-mount {
+    height: clamp(280px, 72vw, 360px);
   }
   .nl-console {
     display: flex;
@@ -149,7 +165,7 @@
   }
   .nl-studio-bottom {
     padding-inline: var(--nl-gutter);
-    padding-bottom: 88px;
+    padding-bottom: 36px;
     column-gap: 18px;
     row-gap: 6px;
   }

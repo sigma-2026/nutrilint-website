@@ -2,7 +2,7 @@
   --stock: var(--nl-paper);
   max-width: 1390px;
   margin: auto;
-  padding: clamp(24px, 3.2vw, 48px) clamp(18px, 4.4vw, 76px) 28px;
+  padding: clamp(20px, 2.4vw, 36px) clamp(18px, 4.4vw, 76px) 24px;
 }
 .nl-press-head,
 .nl-console,
@@ -97,8 +97,8 @@
 .nl-instrument,
 .nl-flat-mount {
   position: relative;
-  min-height: 310px;
-  height: clamp(340px, 34vw, 476px);
+  min-height: 300px;
+  height: clamp(310px, 30vw, 410px);
   border-block: 1px solid var(--nl-line);
 }
 .nl-instrument {
