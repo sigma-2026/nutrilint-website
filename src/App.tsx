@@ -472,7 +472,7 @@ export function HomePage() {
               className="nl-serif text-[28px] sm:text-[38px] font-semibold tracking-[-0.015em]"
               style={{ color: "var(--nl-text)" }}
             >
-              同一个字，字框高度和墨迹高度不同。
+              同一个字，字框高度和墨迹高度不同
             </h2>
           </div>
 
@@ -1260,7 +1260,7 @@ export function HomePage() {
                 免切换环境 · 复用现有配方与刀版
               </div>
               <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug">
-                接入 WorkBuddy / Codex，直接拿手头配方表出标签终稿。
+                接入 WorkBuddy / Codex，读取本地配方与刀版
               </h3>
               <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
                 {currentAgent.caption}

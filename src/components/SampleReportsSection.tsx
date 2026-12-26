@@ -22,7 +22,7 @@ export const SampleReportsSection: React.FC<{
             离线架构
           </p>
           <h2 className="nl-serif text-[26px] sm:text-[32px] font-semibold leading-[1.28] tracking-[-0.015em]">
-            断网可用，配方与原稿留在本机。
+            断网可用，配方与原稿留在本机
           </h2>
           <p className="text-[14.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
             核验、字高反算与排版全部在本地执行，不上传配方表与包装源文件。
