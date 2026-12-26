@@ -1340,7 +1340,7 @@ export function HomePage() {
       </main>
 
       {view !== "home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#">返回首页</a><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#buyout">桌面买断</a></nav>}
-      <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
+      <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="/guides/">合规指南</a><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
       <NutriLintDownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
       <NutriLintPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>

@@ -58,7 +58,7 @@ const FAQS = [
   },
   {
     q: "支持哪些版本的 Adobe Illustrator 和 CorelDRAW？",
-    a: "支持 macOS 与 Windows 上的 Adobe Illustrator（CC 2019 及以上）以及 Windows 版 CorelDRAW（2019 及以上）；同时可直接导出印刷厂通用的标准矢量 PDF / EPS 终稿，不装设计软件也能独立出稿。",
+    a: "支持 macOS 与 Windows 上的 Adobe Illustrator（CC 2019 及以上）以及 Windows 版 CorelDRAW（仅限 Windows X7–2026）；同时可直接导出印刷厂通用的标准矢量 PDF/X-1a 与 EPS 终稿，不装设计软件也能独立出稿。",
   },
   {
     q: "导出的标签终稿，可以直接发给印刷厂开机印刷吗？",
