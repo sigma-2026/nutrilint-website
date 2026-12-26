@@ -324,7 +324,7 @@ export function PressStudio({ onOpenRelease }: { onOpenRelease?: () => void }) {
       </header>
 
       <p className="nl-product-intro">
-        按现行国标核验配料红线，反算印刷实心字高，直出印刷厂可用的矢量终稿。
+        按现行国标核对配料与标识，反算实际印出字高，导出印刷用矢量稿。
       </p>
 
       <div className="nl-hero-pillars" aria-label="核心规格与承诺">

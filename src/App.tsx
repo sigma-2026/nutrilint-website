@@ -89,7 +89,7 @@ function quickScreenText(text: string): QuickScreenResult {
     if (text.includes(t)) {
       hits.push({
         term: t,
-        category: "GB 7718-2025 零添加红线",
+        category: "GB 7718-2025 零添加标识",
         severity: "block",
         legal_ref: "GB 7718-2025 第 4.4.2 条",
         fix_hint: "立即清理品名与卖点中的“零添加/不添加”绝对化用语。",
@@ -140,7 +140,7 @@ const ENGINE_CAPABILITIES = [
   {
     code: "04 / 批量换标",
     icon: Terminal,
-    title: "多口味批产与换标矩阵",
+    title: "多口味与批量换标",
     tag: "MCP · CLI",
     desc: "支持多口味出稿与 2025→2027 换标扫描，实质修改须人工签发。",
   },
@@ -161,7 +161,7 @@ const AGENT_TABS = [
   },
   {
     id: "migrate",
-    label: "2025→2027 换标矩阵 (CLI)",
+    label: "2025→2027 批量换标 (CLI)",
     caption: "按 2027-03-16 生效日批量扫描老 SKU，自动区分版式补正与人工签发项。",
     code: "nutrilint ingest ./raw_formula.txt --out ./specs/cookie_draft.json\n# 人工补齐缺失法定字段并确认后，再执行 2025→2027 批量换标扫描\nnutrilint migrate-2025 ./specs --as-of 2027-03-16 --emit-patches ./patches",
     simLatency: "11.4 ms · 本机离线",
@@ -651,7 +651,7 @@ export function HomePage() {
               <div className="flex flex-col justify-between gap-8">
                 <div className="space-y-3">
                   <ScanSearch className="w-5 h-5" style={{ color: "var(--nl-muted)" }} />
-                  <h3 className="text-[22px] font-semibold">红线用词与添加剂快筛</h3>
+                  <h3 className="text-[22px] font-semibold">配料与用词预检</h3>
                   <p className="text-[13px]" style={{ color: "var(--nl-second)" }}>
                     快检市监令 113 号委托称谓、GB 7718 零添加、GB 2760 禁用防腐剂与隐蔽致敏原。
                   </p>
@@ -680,7 +680,7 @@ export function HomePage() {
                 }}
               >
                 <div className="space-y-2.5">
-                  <div className="text-[12px] font-bold">标签红线预检</div>
+                  <div className="text-[12px] font-bold">配料与用词预检</div>
                   <div className="h-px w-full" style={{ backgroundColor: "var(--nl-paper-rule)" }} />
                   <div
                     className="h-4 w-[82%] rounded-[2px] flex items-center px-1.5"
@@ -967,7 +967,7 @@ export function HomePage() {
                     style={{ backgroundColor: "var(--nl-ok-wash)", color: "var(--nl-ok)" }}
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>未检出 12.1 违禁称谓、GB 7718 零添加或烘焙类脱氢乙酸钠红线。</span>
+                    <span>未检出 12.1 违禁称谓、GB 7718 零添加或烘焙类脱氢乙酸钠相关问题。</span>
                   </div>
                 ) : (
                   screenResult.hits.map((h, i) => (
@@ -983,7 +983,7 @@ export function HomePage() {
                         <span className="font-semibold flex items-center gap-1.5" style={{ color: "var(--nl-accent)" }}>
                           <AlertOctagon className="w-4 h-4 shrink-0" />
                           <span>
-                            命中红线「{h.term}」— {h.category}
+                            待复核「{h.term}」— {h.category}
                           </span>
                         </span>
                         <span className="nl-mono text-[11px]" style={{ color: "var(--nl-accent)" }}>

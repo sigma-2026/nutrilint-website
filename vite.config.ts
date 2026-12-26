@@ -6,7 +6,7 @@ function nutrilintSeoPlugin(): Plugin {
   const siteUrl = (process.env.SITE_URL || "https://nutrilint.cn").trim().replace(/\/+$/, "");
   const icpRecord = (process.env.VITE_ICP_RECORD || "粤ICP备2026017745号").trim();
   const description =
-    "覆盖 GB 7718-2025、GB 28050-2025、GB 2760-2024 与市监令 113 号的离线食品标签审核与印前终稿软件。实心字高反算防职业打假，免费出带 SHA-256 指纹的整改签字单，直出 PDF/X-1a 与 EPS 矢量稿，配方留在本机。";
+    "面向食品厂、印前与包装设计的离线标签审核软件。依据 GB 7718-2025、GB 28050-2025、GB 2760-2024 与市监令 113 号核对配料与标识，反算实际印出字高，导出整改签字单及 PDF/X-1a、EPS 矢量稿。";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -61,50 +61,50 @@ function nutrilintSeoPlugin(): Plugin {
         mainEntity: [
           {
             "@type": "Question",
-            name: "电脑彻底断网能用吗？配方表和包装原稿会上传云端吗？",
+            name: "断网可以用吗？配方和原稿会上传吗？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "可以彻底断网使用。食标尺是纯本机离线桌面软件，所有配方比例、营养检测数据、刀版原稿都在你自己的电脑里计算，0 KB 传到外部服务器，连激活授权也是离线验证的。",
+              text: "可以。桌面版在本地完成所有计算，配方、检测数据与刀版原稿不上传服务器，激活码也在本机校验。",
             },
           },
           {
             "@type": "Question",
-            name: "为什么字框设为 3.0 mm，墨迹高度会不同？",
+            name: "为什么字框设为 3.0 mm，实际印出来的字会变矮？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "设计软件显示的字号是“字框高度”，不是油墨实际印出来的“实心字高”。常见黑体/宋体标称 3.0mm，印出来用游标卡尺一量往往只有 2.18mm。食标尺会根据字体实心系数反算安全字号，并自动预留 +3% 印前冗余。",
+              text: "设计软件显示的是字框高度，不是油墨落纸后的实际高度。不同字体的字面率差异很大，标称 3.0 mm 实印有时只有 2.18 mm。工具会按字体轮廓系数反算字号，并预留 3% 余量。",
             },
           },
           {
             "@type": "Question",
-            name: "支持哪些版本的 Adobe Illustrator 和 CorelDRAW？",
+            name: "支持哪些版本的 Illustrator 和 CorelDRAW？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "支持 macOS 与 Windows 上的 Adobe Illustrator（CC 2019 及以上）以及 Windows 版 CorelDRAW（仅限 Windows X7–2026）；同时可直接导出印刷厂通用的标准矢量 PDF/X-1a 与 EPS 终稿，不装设计软件也能独立出稿。",
+              text: "支持 macOS / Windows 上的 Adobe Illustrator（CC 2019 及以上），以及 Windows 版 CorelDRAW（X7–2026）。不装设计软件也可以直接导出 PDF/X-1a 与 EPS 文件。",
             },
           },
           {
             "@type": "Question",
-            name: "导出的标签终稿，可以直接发给印刷厂开机印刷吗？",
+            name: "导出的文件可以直接发给印刷厂吗？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "导出终稿按印刷厂印前标准生成，下印前仍应由印厂做一次印前检查并打样确认：文字全部采用开源可商用思源黑体（无字体版权纠纷）、小字纯黑单色 K=100% 防套印重影、支持深底白墨铺底与条码安全静区。",
+              text: "按常见印前规范生成（思源黑体、小字 K=100% 单黑、可选白墨铺底与条码静区），正式上机前仍建议由印厂做常规印前检查并打样确认。",
             },
           },
           {
             "@type": "Question",
-            name: "以后国家标准更新了，买断版还能升级规则库吗？",
+            name: "标准更新后还能升级规则库吗？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "V1.0 的规则范围包含标签与添加剂标准及标识规定（GB 7718-2025、GB 28050-2025、GB 2760-2024、市监令 113 号等），并免费包含 1 年内全部法规规则库更新与小版本升级；满 1 年后旧版本依然永久离线可用。",
+              text: "买断版包含当前覆盖的六项标准与规定，并附 1 年规则库更新和小版本升级；满 1 年后当前版本可继续离线使用。",
             },
           },
           {
             "@type": "Question",
-            name: "支持几台电脑使用？企业采购可以走对公和开增值税发票吗？",
+            name: "能装几台电脑？企业可以走对公和开票吗？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "个人 V1.0 桌面离线买断版（¥399）支持绑定 2 台本人设备（如公司 + 家里电脑，兼容 macOS 13+ 与 Windows 10/11）。工作室与食品厂多机版支持对公转账、签订正式合同与开具增值税专用发票。",
+              text: "个人买断版（¥399）支持绑定 2 台本人设备，兼容 macOS 13+ 与 Windows 10/11。企业多机版支持对公转账、签订合同与开具增值税专用发票。",
             },
           },
         ],
