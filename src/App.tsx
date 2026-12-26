@@ -23,6 +23,7 @@ import {
   TightInkPreflightScanner,
 } from "./components/NutriLintShowcase.tsx";
 import {
+  NutriLintContactModal,
   NutriLintDesktopWindow,
   NutriLintDownloadModal,
   NutriLintFaq,
@@ -226,6 +227,7 @@ export function HomePage() {
   const [simLines, setSimLines] = useState<number>(0);
   const [downloadOpen, setDownloadOpen] = useState<boolean>(false);
   const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
+  const [contactOpen, setContactOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const [fontPreset, setFontPreset] = useState<string>("source_han_sans_regular");
@@ -356,6 +358,14 @@ export function HomePage() {
             <a href="#scenarios">适用场景</a>
             <a href="#buyout">桌面买断</a>
             <a href="#faq">常见问题</a>
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              className="cursor-pointer hover:opacity-80 transition-opacity"
+              style={{ color: "var(--nl-accent)" }}
+            >
+              联系我们
+            </button>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -401,6 +411,17 @@ export function HomePage() {
                 {item.label}
               </a>
             ))}
+            <button
+              type="button"
+              className="py-1.5 text-left font-semibold cursor-pointer"
+              style={{ color: "var(--nl-accent)" }}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setContactOpen(true);
+              }}
+            >
+              联系我们
+            </button>
           </nav>
         )}
       </header>
@@ -1403,6 +1424,7 @@ export function HomePage() {
           <div>
             <a href="#toolbox" onClick={() => setActiveTool("caliper")}>打开免费工具 ↗</a>
             <button type="button" onClick={() => setDownloadOpen(true)}>桌面版进度 →</button>
+            <button type="button" onClick={() => setContactOpen(true)}>联系我们 →</button>
           </div>
         </section>
       </div>
@@ -1411,6 +1433,22 @@ export function HomePage() {
 
       {view !== "home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#">返回首页</a><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#buyout">桌面买断</a></nav>}
       <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="/guides/">合规指南</a><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button><a href={`mailto:${CONTACT_INFO.email}`} title="发送邮件">{CONTACT_INFO.email}</a><button type="button" onClick={()=>copyContact("qq", CONTACT_INFO.qq)} title="点击复制 QQ 号">{copiedContact === "qq" ? `QQ 已复制` : `QQ ${CONTACT_INFO.qq}`}</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
+      <button
+        type="button"
+        onClick={() => setContactOpen(true)}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 h-[44px] rounded-full text-[13.5px] font-semibold cursor-pointer nl-press backdrop-blur-md"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--nl-panel) 94%, transparent)",
+          border: "1px solid var(--nl-line)",
+          color: "var(--nl-text)",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.22)",
+        }}
+        aria-label="打开联系我们弹窗"
+      >
+        <MessageCircle className="w-4 h-4" style={{ color: "var(--nl-accent)" }} />
+        <span>联系我们</span>
+      </button>
+      <NutriLintContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
       <NutriLintDownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
       <NutriLintPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>

@@ -7,7 +7,7 @@ import {
   RELEASE_VERSION,
 } from "../lib/releaseConfig";
 import React, { useState, useEffect, useRef } from "react";
-import { ArrowRight, Download, KeyRound, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, KeyRound, Mail, MessageCircle, ShieldCheck, X } from "lucide-react";
 
 const SCENARIOS = [
   {
@@ -643,6 +643,165 @@ export const NutriLintDownloadModal: React.FC<{
             </span>
             。
           </span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const NutriLintContactModal: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => {
+  const [copied, setCopied] = useState<"email" | "qq" | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const copy = (kind: "email" | "qq", value: string) => {
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopied(kind);
+    window.setTimeout(() => setCopied((cur) => (cur === kind ? null : cur)), 1800);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ backgroundColor: "rgba(0,0,0,0.62)", backdropFilter: "blur(6px)" }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="联系我们"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="w-full max-w-[520px] rounded-[14px] p-6 sm:p-7 space-y-5"
+        style={{
+          backgroundColor: "var(--nl-panel)",
+          border: "1px solid var(--nl-line)",
+          color: "var(--nl-text)",
+          boxShadow: "0 24px 64px rgba(0,0,0,0.35)",
+        }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="nl-mono text-[11px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
+              CONTACT
+            </div>
+            <h3 className="nl-serif text-[24px] font-semibold leading-tight">联系我们</h3>
+            <p className="text-[13.5px]" style={{ color: "var(--nl-second)" }}>
+              买断咨询、企业对公合同与开票、功能建议或问题反馈
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="关闭联系我们"
+            onClick={onClose}
+            className="p-1.5 rounded-[6px] cursor-pointer shrink-0"
+            style={{ border: "1px solid var(--nl-line)", color: "var(--nl-second)" }}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          <div
+            className="rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3"
+            style={{ backgroundColor: "var(--nl-level)", border: "1px solid var(--nl-line)" }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
+              >
+                <MessageCircle className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  QQ 联系（推荐，响应更快）
+                </div>
+                <div className="nl-mono text-[16px] font-semibold tracking-wide truncate">
+                  {CONTACT_INFO.qq}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => copy("qq", CONTACT_INFO.qq)}
+              className="inline-flex items-center gap-1.5 px-3.5 h-[36px] rounded-[6px] text-[13px] font-semibold cursor-pointer nl-press shrink-0"
+              style={{
+                backgroundColor: copied === "qq" ? "var(--nl-ok)" : "var(--nl-button)",
+                color: copied === "qq" ? "#0b1411" : "var(--nl-on-button)",
+              }}
+            >
+              {copied === "qq" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied === "qq" ? "已复制" : "复制 QQ"}</span>
+            </button>
+          </div>
+
+          <div
+            className="rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3"
+            style={{ backgroundColor: "var(--nl-level)", border: "1px solid var(--nl-line)" }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
+              >
+                <Mail className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  电子邮箱
+                </div>
+                <div className="nl-mono text-[14.5px] font-semibold truncate">
+                  {CONTACT_INFO.email}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => copy("email", CONTACT_INFO.email)}
+                className="inline-flex items-center gap-1.5 px-3 h-[36px] rounded-[6px] text-[12.5px] font-medium cursor-pointer nl-press"
+                style={{
+                  border: "1px solid var(--nl-line)",
+                  color: copied === "email" ? "var(--nl-ok)" : "var(--nl-text)",
+                }}
+              >
+                {copied === "email" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied === "email" ? "已复制" : "复制"}</span>
+              </button>
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="inline-flex items-center gap-1 px-3.5 h-[36px] rounded-[6px] text-[12.5px] font-semibold"
+                style={{
+                  backgroundColor: "var(--nl-button)",
+                  color: "var(--nl-on-button)",
+                }}
+              >
+                <span>发邮件</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="pt-3.5 text-[12.5px] flex items-start gap-2"
+          style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
+        >
+          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--nl-ok)" }} />
+          <span>咨询无需发送保密配方或未上市包装原稿，描述问题或脱敏截图即可获得协助。</span>
         </div>
       </div>
     </div>
