@@ -151,12 +151,23 @@ export const SampleReportsSection: React.FC<{
           })}
         </div>
 
-        <p className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
-          免费版支持无限次核验与带水印确认单，每台设备含 3 次无水印终稿体验。{" "}
-          <a href="#buyout" className="underline underline-offset-4" style={{ color: "var(--nl-text)" }}>
-            查看定价
+        <div className="flex flex-wrap items-center justify-between gap-4 text-[13px]" style={{ color: "var(--nl-muted)" }}>
+          <p>
+            免费版支持无限次核验与带水印确认单，每台设备含 3 次无水印终稿体验。{" "}
+            <a href="#buyout" className="underline underline-offset-4" style={{ color: "var(--nl-text)" }}>
+              查看定价
+            </a>
+          </p>
+          <a
+            href="/downloads/gb7718-2025-label-prepress-checklist.md"
+            download="GB7718-2025_GB28050-2025_预包装食品标签换版与印前避坑核对清单.md"
+            className="inline-flex items-center gap-1.5 underline underline-offset-4 hover:opacity-75 transition-opacity"
+            style={{ color: "var(--nl-text)" }}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>免登录下载：2025 新标换版与印前避坑核对清单 (.md)</span>
           </a>
-        </p>
+        </div>
       </div>
     </section>
   );
