@@ -476,7 +476,7 @@ export const NutriLintDownloadModal: React.FC<{
       }}
     >
       <div
-        className="w-full max-w-[640px] max-h-[90vh] overflow-y-auto rounded-[14px] p-6 sm:p-7 space-y-5"
+        className="w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[10px] p-6 sm:p-8 space-y-6"
         style={{
           backgroundColor: "var(--nl-panel)",
           border: "1px solid var(--nl-line)",
@@ -484,33 +484,42 @@ export const NutriLintDownloadModal: React.FC<{
         }}
       >
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="nl-mono text-[11px]" style={{ color: HAS_LIVE_DOWNLOADS ? "var(--nl-ok)" : "var(--nl-accent)" }}>
+          <div className="space-y-1.5">
+            <p className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
               {HAS_LIVE_DOWNLOADS
-                ? `DESKTOP V${RELEASE_VERSION} · 离线安装包已就绪`
-                : `DESKTOP V${RELEASE_VERSION} · 签名公证收尾中`}
-            </div>
-            <h3 className="nl-serif text-[24px] font-semibold mt-1">
-              {HAS_LIVE_DOWNLOADS ? `下载食标尺桌面版 v${RELEASE_VERSION}` : "食标尺桌面版发布进度"}
+                ? `v${RELEASE_VERSION} · 可下载`
+                : `v${RELEASE_VERSION} · 签名公证收尾中`}
+            </p>
+            <h3 className="nl-serif text-[24px] font-semibold leading-tight">
+              {HAS_LIVE_DOWNLOADS ? "下载桌面版" : "桌面版发布进度"}
             </h3>
-            <p className="text-[13px] mt-1" style={{ color: "var(--nl-second)" }}>
+            <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
               {HAS_LIVE_DOWNLOADS
-                ? "免注册安装即用：永久免费核验与带水印体检报告，每台设备另赠 3 次单款无水印印刷终稿体验（不限天数），配方 0 上传。"
-                : `v${RELEASE_VERSION} 正式安装包正在完成苹果公证与 COS/CDN 校验。安装后永久免费核验并赠送 3 次单款无水印终稿体验；你可先下载下方 3 份真实引擎直出 PDF 样本。`}
+                ? "离线运行，无需注册；每台设备含 3 次无水印终稿体验。"
+                : "正式安装包正在完成公证与校验，可先预览样单 PDF 或使用网页工具。"}
             </p>
           </div>
           <button
             type="button"
             aria-label="关闭发布进度"
             onClick={onClose}
-            className="p-1.5 rounded-[6px] cursor-pointer"
+            className="p-1.5 rounded-[4px] cursor-pointer shrink-0"
             style={{ border: "1px solid var(--nl-line)", color: "var(--nl-second)" }}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid gap-2.5" role="radiogroup" aria-label="选择系统安装包">
+        <div
+          className="divide-y"
+          style={{
+            borderTop: "1px solid var(--nl-faint)",
+            borderBottom: "1px solid var(--nl-faint)",
+            borderColor: "var(--nl-faint)",
+          }}
+          role="radiogroup"
+          aria-label="选择系统安装包"
+        >
           {RELEASE_ARTIFACTS.map((item) => {
             const active = item.id === selectedId;
             return (
@@ -523,19 +532,24 @@ export const NutriLintDownloadModal: React.FC<{
                   setSelectedId(item.id);
                   setCopied(false);
                 }}
-                className="w-full px-4 py-3 rounded-[8px] text-left flex items-center justify-between gap-3 cursor-pointer"
-                style={{
-                  backgroundColor: active ? "var(--nl-level)" : "var(--nl-well)",
-                  border: active ? "1px solid var(--nl-accent)" : "1px solid var(--nl-faint)",
-                }}
+                className="w-full py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                style={{ borderColor: "var(--nl-faint)" }}
               >
-                <div>
-                  <div className="text-[14px] font-semibold">{item.label}</div>
-                  <div className="text-[12px] mt-0.5" style={{ color: "var(--nl-muted)" }}>
-                    {item.req}
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full shrink-0 flex items-center justify-center"
+                    style={{
+                      border: active ? "4px solid var(--nl-text)" : "1px solid var(--nl-line)",
+                    }}
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[14.5px] font-medium truncate">{item.label}</div>
+                    <div className="text-[12px] mt-0.5 truncate" style={{ color: "var(--nl-muted)" }}>
+                      {item.req}
+                    </div>
                   </div>
                 </div>
-                <span className="nl-mono text-[12px] shrink-0" style={{ color: "var(--nl-second)" }}>
+                <span className="nl-mono text-[12px] shrink-0" style={{ color: "var(--nl-muted)" }}>
                   {item.size}
                 </span>
               </button>
@@ -543,12 +557,12 @@ export const NutriLintDownloadModal: React.FC<{
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-4">
           {HAS_LIVE_DOWNLOADS && pkg.downloadUrl ? (
             <a
               href={pkg.downloadUrl}
               download={pkg.filename}
-              className="inline-flex items-center gap-2 px-5 h-[42px] rounded-[6px] text-[13.5px] font-semibold nl-press"
+              className="inline-flex items-center gap-2 px-5 h-[42px] rounded-[4px] text-[13.5px] font-medium nl-press"
               style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
             >
               <Download className="w-4 h-4" />
@@ -558,10 +572,10 @@ export const NutriLintDownloadModal: React.FC<{
             <a
               href="#samples"
               onClick={onClose}
-              className="inline-flex items-center gap-2 px-4 h-[40px] rounded-[6px] text-[13px] font-semibold nl-press"
+              className="inline-flex items-center gap-2 px-5 h-[42px] rounded-[4px] text-[13.5px] font-medium nl-press"
               style={{ backgroundColor: "var(--nl-button)", color: "var(--nl-on-button)" }}
             >
-              <span>先看 3 份真实 PDF 样本 →</span>
+              <span>查看样单 PDF</span>
             </a>
           )}
           {BUYOUT_URL && (
@@ -569,50 +583,38 @@ export const NutriLintDownloadModal: React.FC<{
               href={BUYOUT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 h-[40px] rounded-[6px] text-[13px] font-medium"
+              className="inline-flex items-center gap-1.5 px-4 h-[42px] rounded-[4px] text-[13px] font-medium"
               style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
             >
-              <KeyRound className="w-3.5 h-3.5" style={{ color: "var(--nl-accent)" }} />
-              <span>获取 ¥399 买断激活码 ↗</span>
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>获取买断码 ↗</span>
             </a>
           )}
-          <a href="#toolbox" onClick={onClose} className="text-[13px] font-medium underline" style={{ color: "var(--nl-second)" }}>
-            免费网页试算 →
+          <a href="#toolbox" onClick={onClose} className="text-[13px] underline underline-offset-4" style={{ color: "var(--nl-second)" }}>
+            免费网页试算
           </a>
           {!HAS_LIVE_DOWNLOADS && releaseSignup && (
-            <a href={releaseSignup} target="_blank" rel="noopener noreferrer" className="text-[13px] underline" style={{ color: "var(--nl-accent)" }}>
-              订阅首发通知 ↗
+            <a href={releaseSignup} target="_blank" rel="noopener noreferrer" className="text-[13px] underline underline-offset-4" style={{ color: "var(--nl-text)" }}>
+              首发通知 ↗
             </a>
           )}
         </div>
 
-        <div
-          className="rounded-[8px] px-4 py-3 text-[12px] space-y-1.5"
-          style={{ backgroundColor: "var(--nl-well)", border: "1px solid var(--nl-faint)", color: "var(--nl-second)" }}
-        >
-          <div className="font-semibold" style={{ color: "var(--nl-text)" }}>
-            买断激活流程（全程无需联网验证）
-          </div>
-          <p className="leading-relaxed">
-            1. 免注册安装并拖入旧标 → 永久免费核验与带水印体检，每台设备自带 3 次单款无水印印刷终稿体验（不限天数）；2. 用完 3 次后按需购买 ¥399 买断版获取 <code className="nl-mono">NL4-</code> 离线激活码（支持 2 台设备）；3. 在桌面端粘贴激活码，即刻解锁不限次无水印 PDF/X-1a、AI/CDR 一键回填与批量套版。
-          </p>
-        </div>
-        <details
-          className="rounded-[8px] px-4 py-3 text-[12px]"
-          style={{ backgroundColor: "var(--nl-well)", border: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
-        >
-          <summary className="cursor-pointer font-medium" style={{ color: "var(--nl-second)" }}>
-            安全签名与进阶校验说明（Apple 公证 / Windows 签名 / SHA-256）
+        <details className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+          <summary className="cursor-pointer select-none hover:opacity-80" style={{ color: "var(--nl-second)" }}>
+            签名与 SHA-256 校验
           </summary>
-          <div className="mt-2.5 space-y-2">
-            <p>正式安装包均经苹果 Developer ID 公证（macOS Hardened Runtime）与代码签名（Windows），全程支持断网运行。若 Windows 首次下载新版本触发 SmartScreen 蓝屏提示，核对下方 SHA-256 一致后点击「更多信息 → 仍要运行」即可。完整性校验命令：</p>
+          <div className="mt-3 space-y-2.5">
+            <p className="leading-relaxed">
+              正式包经 Apple 公证与 Windows 代码签名，支持离线安装。完整性校验：
+            </p>
             {pkg.sha256 && (
-              <div className="nl-mono text-[11px] break-all p-2 rounded bg-black/20">
+              <div className="nl-mono text-[11px] break-all p-2.5 rounded-[4px]" style={{ backgroundColor: "var(--nl-well)" }}>
                 SHA-256: {pkg.sha256}
               </div>
             )}
             <div className="flex items-center justify-between gap-2">
-              <code className="block nl-mono text-[11px] p-2 rounded bg-black/20 overflow-x-auto flex-1">
+              <code className="block nl-mono text-[11px] p-2.5 rounded-[4px] overflow-x-auto flex-1" style={{ backgroundColor: "var(--nl-well)" }}>
                 {pkg.cmd}
               </code>
               <button
@@ -628,24 +630,22 @@ export const NutriLintDownloadModal: React.FC<{
         </details>
 
         <div
-          className="pt-4 text-[12.5px] flex items-start gap-2.5"
+          className="pt-4 text-[12.5px] flex flex-wrap items-center justify-between gap-2"
           style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
         >
-          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--nl-ok)" }} />
+          <span>买断与对公咨询</span>
           <span>
-            免费体验版内置示例配方，安装即用无需注册账号；商业买断版（¥399，含 2 台设备与 1 年国标免费更新，期满旧版永久离线可用）在软件内输入离线激活码即可解锁全量印前导出与 AI / CDR 直连。买断咨询或对公采购请联系{" "}
             <a
               href={`mailto:${CONTACT_INFO.email}`}
-              className="underline underline-offset-2"
+              className="nl-mono underline underline-offset-4"
               style={{ color: "var(--nl-text)" }}
             >
               {CONTACT_INFO.email}
-            </a>{" "}
-            / QQ{" "}
+            </a>
+            <span className="mx-2">·</span>
             <span className="nl-mono" style={{ color: "var(--nl-text)" }}>
-              {CONTACT_INFO.qq}
+              QQ {CONTACT_INFO.qq}
             </span>
-            。
           </span>
         </div>
       </div>
