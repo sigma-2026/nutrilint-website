@@ -149,8 +149,9 @@
   }
   .nl-studio-bottom {
     padding-inline: var(--nl-gutter);
-    column-gap: 19px;
-    row-gap: 4px;
+    padding-bottom: 88px;
+    column-gap: 18px;
+    row-gap: 6px;
   }
   .nl-studio-bottom a,
   .nl-studio-bottom button {
@@ -207,7 +208,8 @@
   header button {
     min-height: 44px;
   }
-  nav[aria-label="移动端导航"] a {
+  nav[aria-label="移动端导航"] a,
+  nav[aria-label="移动端导航"] button {
     display: flex;
     align-items: center;
     min-height: 44px;

@@ -119,38 +119,38 @@ const ENGINE_CAPABILITIES = [
   {
     code: "01 / 法规核验",
     icon: ShieldCheck,
-    title: "六大国标离线精算与定责单",
-    tag: "逐条引条款 · 免费出签字单",
-    desc: "自动拦截禁用添加剂、12.1 违禁称谓、零添加红线与隐蔽致敏原，1 键导出带 SHA-256 指纹的甲方整改与签字确认单 PDF。",
+    title: "六大国标精算与定责单",
+    tag: "免费出签字单",
+    desc: "逐条拦截违禁项与隐蔽致敏原，导出带 SHA-256 指纹的整改单 PDF。",
   },
   {
     code: "02 / 印前直出",
     icon: Layers,
-    title: "直接生成印刷厂可用的矢量终稿",
-    tag: "PDF/X-1a · EPS 矢量",
-    desc: "实心字高自动反算、纯黑 K100 叠印防重影、白墨铺底、扫码不糊码一步到位。",
+    title: "印刷厂可用矢量终稿",
+    tag: "PDF/X-1a · EPS",
+    desc: "实心字高反算、K100 纯黑防重影、思源黑体零版权风险。",
   },
   {
-    code: "03 / 设计师桥接",
+    code: "03 / 图层回填",
     icon: Cpu,
-    title: "AI / CDR 非破坏性独立图层回填",
-    tag: "保原图层专色 · CDR 限 Win",
-    desc: "本地扫描刀版字高，改好后一键嵌入 Illustrator（macOS/Win）或 CorelDRAW（仅限 Windows X7–2026）独立图层，不改动原有专色刀线与工作图层。",
+    title: "AI / CDR 独立图层回填",
+    tag: "CDR 限 Win",
+    desc: "支持 Illustrator 与 Win 版 CorelDRAW（X7–2026），不改原有刀线。",
   },
   {
-    code: "04 / AI 协同与换标",
+    code: "04 / 批量换标",
     icon: Terminal,
-    title: "多口味批产与 2025→2027 换标矩阵",
-    tag: "MCP · CLI · 人工签发护栏",
-    desc: "既可在桌面端多口味批量出稿，也可通过统一 MCP / CLI 批量扫描 SKU 换标差距，所有法定实质修改须经人工签发。",
+    title: "多口味批产与换标矩阵",
+    tag: "MCP · CLI",
+    desc: "支持多口味出稿与 2025→2027 换标扫描，实质修改须人工签发。",
   },
 ];
 
 const AGENT_TABS = [
   {
     id: "mcp",
-    label: "接入 WorkBuddy / Codex / Claude (MCP)",
-    caption: "不用切换到新软件，也不用手动抄配方：把食标尺接入你常用的 WorkBuddy、Codex、Claude 或 Cursor，自动读取协议与本地配方目录，跑完国标核验后交由人工复核签发。",
+    label: "WorkBuddy / Codex / Claude (MCP)",
+    caption: "接入常用 AI 工具，直接读取本地配方目录完成核验，再交人工复核签发。",
     code: "# 1) 输出 Agent 自发现协议与全部 CLI/MCP 命令 Schema\nnutrilint agent-guide --format json\n# 2) 在 WorkBuddy / Codex / Claude MCP 配置中启动本机服务（企业多机版）\nnutrilint-mcp",
     simLatency: "1.9 ms · 本机直连",
     simLines: [
@@ -161,8 +161,8 @@ const AGENT_TABS = [
   },
   {
     id: "migrate",
-    label: "2025→2027 批量换标矩阵 (CLI)",
-    caption: "面对 50–300 个老 SKU 换标，先将配方与文本结构化并由人工补齐法定项，再按 2027-03-16 新国标生效日批量扫描全目录，自动区分版式补正与须人工签发的法定实质项。",
+    label: "2025→2027 换标矩阵 (CLI)",
+    caption: "按 2027-03-16 生效日批量扫描老 SKU，自动区分版式补正与人工签发项。",
     code: "nutrilint ingest ./raw_formula.txt --out ./specs/cookie_draft.json\n# 人工补齐缺失法定字段并确认后，再执行 2025→2027 批量换标扫描\nnutrilint migrate-2025 ./specs --as-of 2027-03-16 --emit-patches ./patches",
     simLatency: "11.4 ms · 本机离线",
     simLines: [
@@ -172,8 +172,8 @@ const AGENT_TABS = [
   },
   {
     id: "compile",
-    label: "印前预检与批量终稿编译 (CLI)",
-    caption: "直接对现有包装刀版 PDF/AI 查实印字高与色彩模式；带有效授权令牌后，将签发通过的规格目录批量编译为印刷厂可用的 PDF/X-1a 与 EPS 矢量终稿。",
+    label: "预检与批量编译 (CLI)",
+    caption: "检查刀版 PDF 实印字高，并将已签发目录批量编译为 PDF/X-1a 与 EPS 终稿。",
     code: "nutrilint preflight ./dieline_v3.pdf\nNUTRILINT_LICENSE_TOKEN=NL4-XXXX nutrilint compile --batch ./specs --out ./out --unlock",
     simLatency: "19.2 ms · 本地离线",
     simLines: [
@@ -1020,10 +1020,10 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* Core Engine & Prepress */}
-      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20 space-y-8">
+      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-24 space-y-10">
         <RevealBlock>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
                 03 / 桌面版交付
               </div>
@@ -1035,12 +1035,12 @@ export function HomePage() {
               </h2>
             </div>
             <span className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
-              100% 本机离线核算 · 无需上传配方与包装原稿
+              100% 本机离线核算 · 原稿零上传
             </span>
           </div>
 
           <div
-            className="mt-8 divide-y"
+            className="mt-10 divide-y"
             style={{
               borderTop: "1px solid var(--nl-faint)",
               borderBottom: "1px solid var(--nl-faint)",
@@ -1050,7 +1050,7 @@ export function HomePage() {
             {ENGINE_CAPABILITIES.map((cap) => (
               <div
                 key={cap.code}
-                className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline"
+                className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-6 items-baseline"
                 style={{ borderColor: "var(--nl-faint)" }}
               >
                 <span
@@ -1088,39 +1088,39 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* V1.0 Offline Buyout Licensing */}
-      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-16 lg:py-20 space-y-10">
+      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-20 lg:py-28 space-y-12">
         <RevealBlock>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-4 space-y-5">
-              <div className="space-y-2.5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-4 space-y-6">
+              <div className="space-y-3">
                 <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
                   04 / 桌面离线买断
                 </div>
                 <h2
-                  className="nl-serif text-[34px] sm:text-[40px] font-semibold tracking-[-0.015em]"
+                  className="nl-serif text-[32px] sm:text-[40px] font-semibold tracking-[-0.015em] leading-[1.2]"
                   style={{ color: "var(--nl-text)" }}
                 >
-                  一次买断，本机离线终生可用。
+                  一次买断，本机离线可用。
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-5 text-[13px]" style={{ color: "var(--nl-muted)" }}>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[13px]" style={{ color: "var(--nl-muted)" }}>
                 <span className="inline-flex items-center gap-2">
                   <Lock className="w-4 h-4" />
-                  <span>配方与原稿零上传</span>
+                  <span>原稿零上传</span>
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <KeyRound className="w-4 h-4" />
-                  <span>断网离线永久激活</span>
+                  <span>离线激活</span>
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <FileCheck2 className="w-4 h-4" />
-                  <span>Windows 10/11 与 macOS 13+</span>
+                  <span>Win / macOS</span>
                 </span>
               </div>
 
-              <p className="text-[13px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                按角色分层透明定价：印刷厂免费出定责签字单，食品厂 ¥399 单机买断（含 2 台设备与 1 年 2027 新国标规则更新），品牌团队支持多机与 MCP / CLI 批量换标集成。
+              <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                按角色透明定价，无按款续费。
               </p>
 
               <div className="flex flex-wrap gap-3 pt-1">
@@ -1139,23 +1139,23 @@ export function HomePage() {
                   className="inline-flex items-center gap-2 px-4 h-[44px] rounded-[6px] text-[13px] font-medium cursor-pointer"
                   style={{ border: "1px solid var(--nl-line)", color: "var(--nl-text)" }}
                 >
-                  查看隐私与断网说明
+                  隐私说明
                 </button>
               </div>
             </div>
 
             <div className="lg:col-span-8">
               <div
-                className="rounded-[10px] p-4 sm:p-6"
+                className="rounded-[12px] p-5 sm:p-7"
                 style={{
                   backgroundColor: "var(--nl-panel)",
                   border: "1px solid var(--nl-faint)",
                 }}
               >
                 <div className="hidden md:grid md:grid-cols-12 px-4 pb-3 text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                  <span className="col-span-4 nl-mono tracking-[0.1em]">适用角色与版本</span>
-                  <span className="col-span-5">核心能力与交付范围</span>
-                  <span className="col-span-3 text-right">透明价格</span>
+                  <span className="col-span-4 nl-mono tracking-[0.1em]">版本</span>
+                  <span className="col-span-5">包含</span>
+                  <span className="col-span-3 text-right">价格</span>
                 </div>
 
                 <div className="divide-y" style={{ borderColor: "var(--nl-faint)" }}>
@@ -1163,28 +1163,28 @@ export function HomePage() {
                     {
                       plan: "包装印刷厂 / 印前美工",
                       tierBadge: "免费入门",
-                      scope: "自有配方免费 30 秒离线检错 + 1 键生成可打印/导出 PDF 甲方整改与签字确认单（含规则版本与 SHA-256 指纹定责）· 网页端字高反算与红线快筛 · 桌面版可免费生成带水印样稿并体验内置示例全流程",
-                      mode: "¥0 · 免费使用",
+                      scope: "离线检错 · 带 SHA-256 指纹的整改签字单 PDF · 在线字高测算",
+                      mode: "¥0",
                       featured: false,
                     },
                     {
                       plan: "食品厂 / 品控 QA",
                       tierBadge: "桌面离线买断版",
-                      scope: "无水印 PDF/X-1a 与 EPS 印刷终稿 · AI（macOS/Win）与 CDR（仅限 Windows X7–2026）非破坏性独立图层一键回填 · 多口味批量出稿 · 含 2 台设备与 1 年 2027 新国标规则更新（期满旧版永久离线可用）",
-                      mode: "¥399 一次买断",
+                      scope: "PDF/X-1a 与 EPS 终稿 · AI / Win CDR 独立图层回填 · 2 台设备 · 1 年规则更新",
+                      mode: "¥399 买断",
                       featured: true,
                     },
                     {
-                      plan: "品牌合规团队 / 大型 OEM",
+                      plan: "品牌合规 / 大型 OEM",
                       tierBadge: "企业多机版",
-                      scope: "含桌面买断版全部功能 · 5 席位起 · 本地 MCP Server 与 Headless CLI（2025→2027 批量换标矩阵 + 人工签发分级补丁）· 统一印前模板 · 支持对公合同与增值税专票",
+                      scope: "5 席位起 · 本地 MCP / CLI 批量换标 · 支持对公合同与专票",
                       mode: "¥1,680 / 年起",
                       featured: false,
                     },
                   ].map((row) => (
                     <div
                       key={row.plan}
-                      className={`grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2.5 md:gap-2 px-4 py-5 relative ${row.featured ? "rounded-[6px] my-1" : ""}`}
+                      className={`grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2.5 md:gap-4 px-4 py-6 relative ${row.featured ? "rounded-[8px] my-1.5" : ""}`}
                       style={{
                         backgroundColor: row.featured ? "var(--nl-level)" : "transparent",
                         borderColor: "var(--nl-faint)",
@@ -1282,18 +1282,17 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* AI Workspace Integration (MCP & CLI) */}
-      <section className="max-w-[1328px] w-full mx-auto px-6 pb-14">
+      <section className="max-w-[1328px] w-full mx-auto px-6 pb-20 lg:pb-24">
         <details
           id="agent"
-          open
-          className="rounded-[10px] overflow-hidden"
+          className="rounded-[12px] overflow-hidden"
           style={{
             backgroundColor: "var(--nl-panel)",
             border: "1px solid var(--nl-faint)",
           }}
         >
           <summary
-            className="px-6 py-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none select-none text-[13.5px]"
+            className="px-5 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none select-none text-[13.5px]"
             style={{ color: "var(--nl-second)" }}
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -1301,12 +1300,12 @@ export function HomePage() {
                 className="nl-mono text-[11px] px-2.5 py-0.5 rounded-[4px] font-medium"
                 style={{ backgroundColor: "var(--nl-wash)", color: "var(--nl-accent)" }}
               >
-                接入你常用的 AI 工具
+                开发者 / AI 接入
               </span>
-              <span>支持 WorkBuddy、Codex、Claude 与 Cursor 本地直连（普通用户直接用桌面界面即可）</span>
+              <span>WorkBuddy、Codex、Claude 与 Cursor 本地直连</span>
             </div>
             <span className="nl-mono text-[11.5px]" style={{ color: "var(--nl-muted)" }}>
-              MCP / CLI
+              展开 MCP / CLI ↓
             </span>
           </summary>
 
@@ -1432,7 +1431,7 @@ export function HomePage() {
       </main>
 
       {view !== "home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#">返回首页</a><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#buyout">桌面买断</a></nav>}
-      <footer className="nl-studio-bottom"><span>食标尺 NutriLint · 离线桌面软件</span><a href="/guides/">合规指南</a><a href="#engine">印前交付</a><a href="#toolbox">免费工具</a><a href="#buyout">¥399 买断</a><button type="button" onClick={()=>setDownloadOpen(true)}>发布进度</button><a href="#faq">常见问题</a><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button><a href={`mailto:${CONTACT_INFO.email}`} title="发送邮件">{CONTACT_INFO.email}</a><button type="button" onClick={()=>copyContact("qq", CONTACT_INFO.qq)} title="点击复制 QQ 号">{copiedContact === "qq" ? `QQ 已复制` : `QQ ${CONTACT_INFO.qq}`}</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
+      <footer className="nl-studio-bottom"><span>食标尺 NutriLint</span><a href="/guides/">合规指南</a><a href="#toolbox">免费工具</a><a href="#buyout">价格</a><a href="#faq">常见问题</a><button type="button" onClick={()=>setContactOpen(true)}>联系我们</button><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
       <button
         type="button"
         onClick={() => setContactOpen(true)}
