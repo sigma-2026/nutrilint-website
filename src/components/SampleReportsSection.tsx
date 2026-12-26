@@ -9,7 +9,7 @@ export const SampleReportsSection: React.FC<{
   return (
     <section
       id="samples"
-      className="max-w-[1328px] w-full mx-auto px-6 py-24 lg:py-32 space-y-20"
+      className="max-w-[1328px] w-full mx-auto px-6 py-14 lg:py-20 space-y-14"
       aria-labelledby="nl-samples-heading"
     >
       {/* Calm offline statement — open layout, hairline only */}

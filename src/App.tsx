@@ -1020,7 +1020,7 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* Core Engine & Prepress */}
-      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 py-24 lg:py-32 space-y-12">
+      <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 py-12 lg:py-16 space-y-10">
         <RevealBlock>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2.5">
@@ -1088,7 +1088,7 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* V1.0 Offline Buyout Licensing — pure Swiss ledger, no nested boxes */}
-      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-24 lg:py-32">
+      <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-14 lg:py-20">
         <RevealBlock>
           <div
             className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start"
@@ -1232,40 +1232,23 @@ export function HomePage() {
 
       </>}
       {view === "home" && <>
-      {/* AI Workspace Integration (MCP & CLI) */}
-      <section className="max-w-[1328px] w-full mx-auto px-6 pb-20 lg:pb-28">
-        <details
-          id="agent"
-          style={{
-            borderTop: "1px solid var(--nl-line)",
-            borderBottom: "1px solid var(--nl-line)",
-          }}
+      {/* AI Workspace Integration (MCP & CLI) — always visible core capability */}
+      <section id="agent" className="max-w-[1328px] w-full mx-auto px-6 pt-4 pb-16 lg:pt-8 lg:pb-20">
+        <div
+          className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+          style={{ borderTop: "1px solid var(--nl-line)" }}
         >
-          <summary
-            className="py-5 flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none select-none text-[13.5px]"
-            style={{ color: "var(--nl-second)" }}
-          >
-            <span>开发者 / AI 接入 — WorkBuddy、Codex、Claude 与 Cursor 本地直连</span>
-            <span className="nl-mono text-[12px]" style={{ color: "var(--nl-muted)" }}>
-              展开 MCP / CLI ↓
-            </span>
-          </summary>
-
-          <div
-            className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-            style={{ borderTop: "1px solid var(--nl-faint)" }}
-          >
-            <div className="lg:col-span-5 space-y-4">
-              <div className="nl-mono text-[12px] tracking-[0.14em]" style={{ color: "var(--nl-accent)" }}>
-                免切换环境 · 复用现有配方与刀版
-              </div>
-              <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug">
-                接入 WorkBuddy / Codex，读取本地配方与刀版
-              </h3>
-              <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                {currentAgent.caption}
-              </p>
-              <div className="flex flex-wrap gap-2 pt-2">
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+              开发者与 AI 接入
+            </p>
+            <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug">
+              接入 WorkBuddy / Codex，读取本地配方与刀版
+            </h3>
+            <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+              {currentAgent.caption}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
                 {AGENT_TABS.map((tab) => (
                   <button
                     key={tab.id}
@@ -1349,8 +1332,7 @@ export function HomePage() {
                 </div>
               )}
             </div>
-          </div>
-        </details>
+        </div>
       </section>
 
       </>}
