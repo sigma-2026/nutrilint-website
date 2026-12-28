@@ -205,7 +205,6 @@
     color var(--nl-dur-instant) var(--nl-ease-standard),
     opacity var(--nl-dur-instant) var(--nl-ease-standard),
     box-shadow var(--nl-dur-instant) var(--nl-ease-standard);
-  will-change: transform;
 }
 
 .nl-press:active:not(:disabled) {
@@ -221,8 +220,10 @@
     box-shadow var(--nl-dur-snappy) var(--nl-ease-standard);
 }
 
-.nl-card-interactive:hover {
-  border-color: var(--nl-line);
+@media (hover: hover) and (pointer: fine) {
+  .nl-card-interactive:hover {
+    border-color: var(--nl-line);
+  }
 }
 
 /* Keyframes */
@@ -350,7 +351,6 @@
   transition:
     opacity var(--nl-dur-snappy) var(--nl-ease-emphasized),
     transform var(--nl-dur-smooth) var(--nl-ease-emphasized);
-  will-change: transform, opacity;
 }
 
 .nl-modal-panel[data-state="open"] {
@@ -368,7 +368,6 @@
 .nl-drawer-right {
   transform: translate3d(100%, 0, 0);
   transition: transform var(--nl-dur-smooth) var(--nl-ease-emphasized);
-  will-change: transform;
 }
 
 .nl-drawer-right[data-state="open"] {
@@ -386,7 +385,6 @@
   transition:
     opacity var(--nl-dur-snappy) var(--nl-ease-standard),
     transform var(--nl-dur-snappy) var(--nl-ease-emphasized);
-  will-change: transform, opacity;
 }
 
 .nl-toast[data-state="open"] {
@@ -402,19 +400,17 @@
 /* Smooth paper zoom settle */
 .nl-proof-zoom {
   transition: transform var(--nl-dur-snappy) var(--nl-ease-emphasized);
-  will-change: transform;
 }
 
-/* Reduced Motion Accessibility Guardrail */
+/* Reduced Motion Accessibility Guardrail: remove movement/loops while keeping subtle opacity fades */
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --nl-motion-scale: 0.01;
-  }
-
   .nl-fade-up,
   .nl-fade-in,
   .nl-slide-down,
-  .nl-stagger-item,
+  .nl-stagger-item {
+    animation: nl-fade-in 120ms ease-out both !important;
+  }
+
   .nl-pulse-dot,
   .nl-shimmer {
     animation: none !important;
@@ -431,6 +427,7 @@
   .nl-backdrop,
   .nl-proof-zoom,
   .nl-chevron {
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, background-color, border-color, color !important;
+    transition-duration: 120ms !important;
   }
 }

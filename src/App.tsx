@@ -314,7 +314,7 @@ export function HomePage() {
 
   return (
     <div
-      className="min-h-screen flex flex-col"
+      className="min-h-dvh flex flex-col"
       style={{ backgroundColor: "var(--nl-bg)", color: "var(--nl-text)" }}
     >
       <a
@@ -624,7 +624,7 @@ export function HomePage() {
                       return (
                         <span
                           key={idx}
-                          className="w-[1.5px] rounded-full transition-all"
+                          className="w-[1.5px] rounded-full transition-[height,background-color] duration-150 ease-out"
                           style={{
                             height: isTarget ? 18 : isMajor ? 10 : 5,
                             backgroundColor: isTarget ? "var(--nl-accent)" : "var(--nl-muted)",

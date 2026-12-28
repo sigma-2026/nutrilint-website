@@ -731,7 +731,7 @@ export const BatchCompilerRace: React.FC = () => {
           return (
             <div
               key={fl.name}
-              className="rounded-[8px] px-3.5 py-3 flex items-center justify-between gap-2 transition-all duration-200"
+              className="rounded-[8px] px-3.5 py-3 flex items-center justify-between gap-2 transition-[background-color,border-color,transform] duration-200 ease-out"
               style={{
                 backgroundColor: compiled ? "var(--nl-ok-wash)" : "var(--nl-well)",
                 border: `1px solid ${compiled ? "rgba(55,100,83,0.4)" : "var(--nl-faint)"}`,
@@ -882,7 +882,7 @@ export const PrepressPlateLab: React.FC = () => {
             </span>
           </div>
 
-          <div className={`transition-all duration-200 ${misreg ? "nl-k100-misreg-ghost" : ""}`}>
+          <div className={`transition-[filter,opacity] duration-200 ease-out ${misreg ? "nl-k100-misreg-ghost" : ""}`}>
             <div className="text-[15px] font-bold tracking-tight">
               配料表：小麦粉、稀奶油、白砂糖、食用植物油、全脂乳粉、碳酸氢钠。
             </div>
