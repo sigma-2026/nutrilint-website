@@ -4,7 +4,7 @@ import { CONTACT_INFO } from "./lib/contactInfo";
 import { PrintWalkthrough } from "./components/PrintWalkthrough";
 import { SampleReportsSection } from "./components/SampleReportsSection";
 import {PressStudio} from "./components/PressStudio.tsx";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FONT_PRESETS_PUBLIC_COEFFICIENTS,
   STATUTORY_HEIGHT_TARGETS_MM,
@@ -13,7 +13,12 @@ import {
   BrandSeal,
   ThemeToggle,
 } from "./components/V10Primitives.tsx";
-import { MotionCollapse } from "./components/MotionPrimitives.tsx";
+import {
+  EditorialHairline,
+  MotionCollapse,
+  useInViewport,
+  useReducedMotion,
+} from "./components/MotionPrimitives.tsx";
 import {
   BatchCompilerRace,
   OpticalCaliperProof,
@@ -292,10 +297,37 @@ export function HomePage() {
 
   const screenResult = useMemo(() => quickScreenText(screenInput), [screenInput]);
   const currentAgent = AGENT_TABS.find((t) => t.id === agentTab) ?? AGENT_TABS[0];
+  const reducedMotion = useReducedMotion();
+  const agentSectionRef = useRef<HTMLElement>(null);
+  const agentInView = useInViewport(agentSectionRef, { threshold: 0.25, once: true });
+  const simTimersRef = useRef<number[]>([]);
+
+  const clearSimTimers = useCallback(() => {
+    simTimersRef.current.forEach((id) => window.clearTimeout(id));
+    simTimersRef.current = [];
+  }, []);
+
+  const runAgentSim = useCallback(
+    (lineCount: number) => {
+      clearSimTimers();
+      if (reducedMotion) {
+        setSimLines(lineCount);
+        return;
+      }
+      setSimLines(1);
+      for (let idx = 1; idx < lineCount; idx++) {
+        const timer = window.setTimeout(() => setSimLines(idx + 1), idx * 240);
+        simTimersRef.current.push(timer);
+      }
+    },
+    [clearSimTimers, reducedMotion]
+  );
 
   useEffect(() => {
-    setSimLines(0);
-  }, [agentTab]);
+    if (!agentInView) return;
+    runAgentSim(currentAgent.simLines.length);
+    return clearSimTimers;
+  }, [agentInView, currentAgent.id, currentAgent.simLines.length, runAgentSim, clearSimTimers]);
 
   const handleCopyAgentCmd = () => {
     void navigator.clipboard?.writeText(currentAgent.code).then(() => {
@@ -305,11 +337,7 @@ export function HomePage() {
   };
 
   const handleRunSim = () => {
-    setSimLines(1);
-    currentAgent.simLines.forEach((_, idx) => {
-      if (idx === 0) return;
-      window.setTimeout(() => setSimLines(idx + 1), idx * 170);
-    });
+    runAgentSim(currentAgent.simLines.length);
   };
 
   return (
@@ -1021,6 +1049,7 @@ export function HomePage() {
       {view === "home" && <>
       {/* Core Engine & Prepress */}
       <section id="engine" className="max-w-[1328px] w-full mx-auto px-6 py-12 lg:py-16 space-y-10">
+        <EditorialHairline strong={false} />
         <RevealBlock>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2.5">
@@ -1035,43 +1064,47 @@ export function HomePage() {
               </h2>
             </div>
             <span className="text-[13px]" style={{ color: "var(--nl-muted)" }}>
-              本地离线核算
+              本地离线核算 · 零上传
             </span>
           </div>
 
           <div
-            className="mt-10 divide-y"
+            className="mt-10"
             style={{
               borderTop: "1px solid var(--nl-faint)",
               borderBottom: "1px solid var(--nl-faint)",
-              borderColor: "var(--nl-faint)",
             }}
           >
-            {ENGINE_CAPABILITIES.map((cap) => (
-              <div
-                key={cap.code}
-                className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-6 items-baseline"
-                style={{ borderColor: "var(--nl-faint)" }}
-              >
-                <span
-                  className="md:col-span-2 nl-mono text-[12px] font-medium"
-                  style={{ color: "var(--nl-accent)" }}
+            {ENGINE_CAPABILITIES.map((cap, idx) => (
+              <RevealBlock key={cap.code} delayMs={idx * 70}>
+                <div
+                  className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-6 items-baseline"
+                  style={
+                    idx < ENGINE_CAPABILITIES.length - 1
+                      ? { borderBottom: "1px solid var(--nl-faint)" }
+                      : undefined
+                  }
                 >
-                  {cap.code}
-                </span>
-                <h3 className="md:col-span-4 text-[17px] font-semibold tracking-tight">
-                  {cap.title}
-                </h3>
-                <p className="md:col-span-4 text-[13.5px]" style={{ color: "var(--nl-second)" }}>
-                  {cap.desc}
-                </p>
-                <span
-                  className="md:col-span-2 md:text-right nl-mono text-[11.5px]"
-                  style={{ color: "var(--nl-muted)" }}
-                >
-                  {cap.tag}
-                </span>
-              </div>
+                  <span
+                    className="md:col-span-2 nl-mono text-[12px] font-medium"
+                    style={{ color: "var(--nl-accent)" }}
+                  >
+                    {cap.code}
+                  </span>
+                  <h3 className="md:col-span-4 text-[17px] font-semibold tracking-tight">
+                    {cap.title}
+                  </h3>
+                  <p className="md:col-span-4 text-[13.5px]" style={{ color: "var(--nl-second)" }}>
+                    {cap.desc}
+                  </p>
+                  <span
+                    className="md:col-span-2 md:text-right nl-mono text-[11.5px]"
+                    style={{ color: "var(--nl-muted)" }}
+                  >
+                    {cap.tag}
+                  </span>
+                </div>
+              </RevealBlock>
             ))}
           </div>
 
@@ -1089,11 +1122,9 @@ export function HomePage() {
       {view === "home" && <>
       {/* V1.0 Offline Buyout Licensing — pure Swiss ledger, no nested boxes */}
       <section id="buyout" className="max-w-[1328px] w-full mx-auto px-6 py-14 lg:py-20">
+        <EditorialHairline />
         <RevealBlock>
-          <div
-            className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start"
-            style={{ borderTop: "1px solid var(--nl-line)" }}
-          >
+          <div className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
             <div className="lg:col-span-4 space-y-6">
               <div className="space-y-3">
                 <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
@@ -1134,11 +1165,9 @@ export function HomePage() {
 
             <div className="lg:col-span-8">
               <div
-                className="divide-y"
                 style={{
                   borderTop: "1px solid var(--nl-line)",
                   borderBottom: "1px solid var(--nl-line)",
-                  borderColor: "var(--nl-faint)",
                 }}
               >
                 {[
@@ -1163,28 +1192,33 @@ export function HomePage() {
                     mode: "¥1,680 / 年起",
                     featured: false,
                   },
-                ].map((row) => (
-                  <div
-                    key={row.plan}
-                    className="grid grid-cols-1 md:grid-cols-12 items-start md:items-baseline gap-2.5 md:gap-6 py-7"
-                    style={{ borderColor: "var(--nl-faint)" }}
-                  >
-                    <div className="md:col-span-4 space-y-1">
-                      <div className="text-[16.5px] font-semibold tracking-[-0.01em]">{row.plan}</div>
-                      <div className="text-[12px]" style={{ color: row.featured ? "var(--nl-text)" : "var(--nl-muted)" }}>
-                        {row.tierBadge}
-                      </div>
-                    </div>
-                    <span className="md:col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-                      {row.scope}
-                    </span>
-                    <span
-                      className="md:col-span-3 md:text-right nl-mono text-[15px] font-semibold whitespace-nowrap"
-                      style={{ color: "var(--nl-text)" }}
+                ].map((row, idx, arr) => (
+                  <RevealBlock key={row.plan} delayMs={idx * 75}>
+                    <div
+                      className="grid grid-cols-1 md:grid-cols-12 items-start md:items-baseline gap-2.5 md:gap-6 py-7"
+                      style={
+                        idx < arr.length - 1
+                          ? { borderBottom: "1px solid var(--nl-faint)" }
+                          : undefined
+                      }
                     >
-                      {row.mode}
-                    </span>
-                  </div>
+                      <div className="md:col-span-4 space-y-1">
+                        <div className="text-[16.5px] font-semibold tracking-[-0.01em]">{row.plan}</div>
+                        <div className="text-[12px]" style={{ color: row.featured ? "var(--nl-text)" : "var(--nl-muted)" }}>
+                          {row.tierBadge}
+                        </div>
+                      </div>
+                      <span className="md:col-span-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                        {row.scope}
+                      </span>
+                      <span
+                        className="md:col-span-3 md:text-right nl-mono text-[15px] font-semibold whitespace-nowrap"
+                        style={{ color: "var(--nl-text)" }}
+                      >
+                        {row.mode}
+                      </span>
+                    </div>
+                  </RevealBlock>
                 ))}
               </div>
 
@@ -1233,22 +1267,25 @@ export function HomePage() {
       </>}
       {view === "home" && <>
       {/* AI Workspace Integration (MCP & CLI) — always visible core capability */}
-      <section id="agent" className="max-w-[1328px] w-full mx-auto px-6 pt-4 pb-16 lg:pt-8 lg:pb-20">
-        <div
-          className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
-          style={{ borderTop: "1px solid var(--nl-line)" }}
-        >
-          <div className="lg:col-span-5 space-y-4">
-            <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
-              开发者与 AI 接入
-            </p>
-            <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug">
-              接入 WorkBuddy / Codex，读取本地配方与刀版
-            </h3>
-            <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
-              {currentAgent.caption}
-            </p>
-            <div className="flex flex-wrap gap-2 pt-2">
+      <section
+        id="agent"
+        ref={agentSectionRef}
+        className="max-w-[1328px] w-full mx-auto px-6 pt-4 pb-16 lg:pt-8 lg:pb-20"
+      >
+        <EditorialHairline />
+        <RevealBlock>
+          <div className="pt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+                开发者与 AI 接入
+              </p>
+              <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug">
+                接入 WorkBuddy / Codex，读取本地配方与刀版
+              </h3>
+              <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+                {currentAgent.caption}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
                 {AGENT_TABS.map((tab) => (
                   <button
                     key={tab.id}
@@ -1284,19 +1321,19 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={handleRunSim}
-                    className="px-2.5 py-1 rounded-[4px] text-[11.5px] cursor-pointer"
+                    className="px-2.5 py-1 rounded-[4px] text-[11.5px] cursor-pointer nl-press"
                     style={{
                       border: "1px solid rgba(255,137,110,0.45)",
                       backgroundColor: "rgba(255,137,110,0.18)",
                       color: "#FFFFFF",
                     }}
                   >
-                    ▶ 模拟运行
+                    ▶ 重新运行
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyAgentCmd}
-                    className="px-2.5 py-1 rounded-[4px] text-[11.5px] cursor-pointer"
+                    className="px-2.5 py-1 rounded-[4px] text-[11.5px] cursor-pointer nl-press"
                     style={{
                       border: "1px solid rgba(255,255,255,0.2)",
                       color: "#FFFFFF",
@@ -1308,48 +1345,58 @@ export function HomePage() {
               </div>
 
               <pre
-                className="nl-mono text-[12.5px] leading-relaxed p-4 rounded-[6px] overflow-x-auto"
+                className="nl-mono text-[12.5px] leading-relaxed p-4 rounded-[6px] whitespace-pre-wrap break-words overflow-x-auto nl-term-scroll"
                 style={{ backgroundColor: "#0B0D11", color: "#E6EDF3" }}
               >
                 <code>{currentAgent.code}</code>
               </pre>
-              {simLines > 0 && (
-                <div
-                  className="rounded-[6px] p-3 space-y-1.5 nl-fade-up"
-                  style={{
-                    backgroundColor: "rgba(18, 30, 26, 0.92)",
-                    border: "1px solid rgba(155, 200, 186, 0.3)",
-                  }}
-                  role="status"
-                >
-                  <div className="flex items-center justify-between nl-mono text-[10.5px]" style={{ color: "#9BC8BA" }}>
-                    <span>STDOUT</span>
-                    <span>{currentAgent.simLatency}</span>
-                  </div>
-                  <pre className="nl-mono text-[11.5px] leading-relaxed overflow-x-auto" style={{ color: "#D6F5E8" }}>
-                    <code>{currentAgent.simLines.slice(0, simLines).join("\n")}</code>
-                  </pre>
+              <div
+                className="rounded-[6px] p-3.5 space-y-1.5 min-h-[112px] transition-opacity duration-300"
+                style={{
+                  backgroundColor: "rgba(18, 30, 26, 0.92)",
+                  border: "1px solid rgba(155, 200, 186, 0.3)",
+                  opacity: simLines > 0 ? 1 : 0.45,
+                }}
+                role="status"
+                aria-live="polite"
+              >
+                <div className="flex items-center justify-between nl-mono text-[10.5px]" style={{ color: "#9BC8BA" }}>
+                  <span>STDOUT</span>
+                  <span>{simLines > 0 ? currentAgent.simLatency : "等待进入视口自动执行"}</span>
                 </div>
-              )}
+                <pre
+                  className="nl-mono text-[11.5px] leading-[1.7] whitespace-pre-wrap break-words overflow-x-auto nl-term-scroll"
+                  style={{ color: "#D6F5E8" }}
+                >
+                  <code>
+                    {simLines > 0
+                      ? currentAgent.simLines.slice(0, simLines).join("\n")
+                      : "$ ready"}
+                  </code>
+                </pre>
+              </div>
             </div>
-        </div>
+          </div>
+        </RevealBlock>
       </section>
 
       </>}
       {view === "home" && <>
       <NutriLintFaq />
       <div className="nl-walk">
-        <section className="nl-walk-last" aria-labelledby="nl-trial-title">
-          <div>
-            <small>开始使用</small>
-            <h2 id="nl-trial-title">使用在线工具或了解桌面版</h2>
-          </div>
-          <div>
-            <a href="#toolbox" onClick={() => setActiveTool("caliper")}>打开免费工具 ↗</a>
-            <button type="button" onClick={() => setDownloadOpen(true)}>桌面版进度 →</button>
-            <button type="button" onClick={() => setContactOpen(true)}>联系我们 →</button>
-          </div>
-        </section>
+        <RevealBlock>
+          <section className="nl-walk-last" aria-labelledby="nl-trial-title">
+            <div>
+              <small>开始使用</small>
+              <h2 id="nl-trial-title">使用在线工具或了解桌面版</h2>
+            </div>
+            <div>
+              <a href="#toolbox" onClick={() => setActiveTool("caliper")}>打开免费工具 ↗</a>
+              <button type="button" onClick={() => setDownloadOpen(true)}>桌面版进度 →</button>
+              <button type="button" onClick={() => setContactOpen(true)}>联系我们 →</button>
+            </div>
+          </section>
+        </RevealBlock>
       </div>
       </>}
       </main>

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { NUTRILINT_MOTION_TOKENS } from "../tokens.ts";
+import { interpolateNumber } from "../lib/motionMath.ts";
 
 /**
  * Reactive prefers-reduced-motion hook shared across Desktop, Web, and H5.
@@ -17,6 +18,80 @@ export function useReducedMotion(): boolean {
   }, []);
 
   return reduced;
+}
+
+/**
+ * Tracks whether a ref element is currently intersecting the viewport.
+ * Supports `once` mode (for one-shot reveals) or continuous mode (for ambient demos that pause off-screen).
+ */
+export function useInViewport<T extends Element>(
+  ref: React.RefObject<T | null>,
+  options: { threshold?: number; rootMargin?: string; once?: boolean } = {}
+): boolean {
+  const { threshold = 0.2, rootMargin = "0px 0px -32px 0px", once = false } = options;
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = Boolean(entries[0]?.isIntersecting);
+        if (hit) {
+          setInView(true);
+          if (once) io.disconnect();
+        } else if (!once) {
+          setInView(false);
+        }
+      },
+      { threshold, rootMargin }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, threshold, rootMargin, once]);
+
+  return inView;
+}
+
+/**
+ * Smoothly rolls numeric instrument readouts (mm / pt) using cubic ease-out.
+ * Snaps immediately under SSR or prefers-reduced-motion.
+ */
+export function useAnimatedNumber(target: number, durationMs: number = 460): number {
+  const reduced = useReducedMotion();
+  const [display, setDisplay] = useState(target);
+  const currentRef = useRef(target);
+
+  useEffect(() => {
+    const from = currentRef.current;
+    if (reduced || Math.abs(target - from) < 1e-4) {
+      currentRef.current = target;
+      setDisplay(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / Math.max(1, durationMs));
+      const next = interpolateNumber(from, target, progress);
+      currentRef.current = next;
+      setDisplay(next);
+      if (progress < 1) {
+        raf = window.requestAnimationFrame(tick);
+      } else {
+        currentRef.current = target;
+      }
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [target, durationMs, reduced]);
+
+  return display;
 }
 
 /**
@@ -92,6 +167,8 @@ export const MotionCollapse: React.FC<{
 export const MotionModal: React.FC<{
   open: boolean;
   onClose: () => void;
+  ariaLabel?: string;
+  panelRef?: React.RefObject<HTMLDivElement | null>;
   backdropClassName?: string;
   panelClassName?: string;
   panelStyle?: React.CSSProperties;
@@ -99,6 +176,8 @@ export const MotionModal: React.FC<{
 }> = ({
   open,
   onClose,
+  ariaLabel,
+  panelRef,
   backdropClassName = "bg-black/60",
   panelClassName = "",
   panelStyle,
@@ -126,11 +205,13 @@ export const MotionModal: React.FC<{
       }}
     >
       <div
+        ref={panelRef}
         className={`nl-modal-panel ${panelClassName}`}
         data-state={state}
         style={panelStyle}
         role="dialog"
         aria-modal="true"
+        aria-label={ariaLabel}
       >
         {children}
       </div>
@@ -215,7 +296,7 @@ export const MotionStepView: React.FC<{
 );
 
 /**
- * Calm shimmer loading indicator for compiling, WASM/OCR, and async fetches.
+ * Calm shimmer loading indicator for compiling, local parsing, and async fetches.
  */
 export const MotionShimmer: React.FC<{
   className?: string;
@@ -227,3 +308,23 @@ export const MotionShimmer: React.FC<{
     aria-hidden="true"
   />
 );
+
+/**
+ * 1px editorial registration rule that cleanly draws left-to-right when entering viewport.
+ */
+export const EditorialHairline: React.FC<{
+  className?: string;
+  strong?: boolean;
+}> = ({ className = "", strong = true }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInViewport(ref, { threshold: 0.05, rootMargin: "0px 0px -10px 0px", once: true });
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className={`nl-hairline-draw ${strong ? "is-strong" : ""} ${visible ? "is-visible" : ""} ${className}`}
+    />
+  );
+};
+

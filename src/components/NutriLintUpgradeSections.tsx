@@ -7,7 +7,16 @@ import {
   RELEASE_VERSION,
 } from "../lib/releaseConfig";
 import React, { useState, useEffect, useRef } from "react";
-import { ArrowRight, Check, Copy, Download, KeyRound, Mail, MessageCircle, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Copy, Download, KeyRound, Lock, X } from "lucide-react";
+import {
+  EditorialHairline,
+  MotionCollapse,
+  MotionModal,
+  useInViewport,
+  useReducedMotion,
+} from "./MotionPrimitives";
+import { RevealBlock } from "./NutriLintShowcase";
+import { getNextAutoIndex } from "../lib/motionMath";
 
 const SCENARIOS = [
   {
@@ -15,19 +24,19 @@ const SCENARIOS = [
     tab: "食品厂品控",
     kicker: "发印前复核",
     title: "发印前列出待复核条目",
-    desc: "导入配方表或包装刀版，逐条核查 GB 7718-2025、GB 2760-2024、市监令 113 号相关要求与致敏原标注，每条结论附对应条款。",
+    desc: "导入配方表或包装刀版，逐条核查 GB 7718-2025、GB 28050-2025、GB 2760-2024、市监令 113 号相关要求与致敏原标注，每条结论附对应条款。",
     metrics: [
-      { label: "单款核查", value: "约 3 分钟" },
+      { label: "单款核查", value: "单屏编译 · 约 3 分钟" },
       { label: "覆盖标准", value: "6 项现行标准与规定" },
-      { label: "数据处理", value: "本机离线，不上传" },
+      { label: "数据处理", value: "本机离线，零上传" },
     ],
   },
   {
     id: "designer",
     tab: "包装设计师",
     kicker: "印前排版",
-    title: "算好字号，放进独立图层",
-    desc: "按字体实心系数反算字高，处理纯黑单色与白墨铺底，确认后写入当前打开的 Illustrator 或 Windows 版 CorelDRAW 独立图层，不改动原刀线。",
+    title: "算好字高(mm)，放进独立图层",
+    desc: "按确定性规则引擎反算字体实心系数，处理纯黑单色与白墨铺底，确认后写入当前打开的 Illustrator 或 Windows 版 CorelDRAW 独立图层，不改动原刀线。",
     metrics: [
       { label: "系列出稿", value: "支持多口味批量生成" },
       { label: "设计软件", value: "AI · Win CDR (X7–2026)" },
@@ -43,7 +52,7 @@ const SCENARIOS = [
     metrics: [
       { label: "称谓检查", value: "核对监制、总经销等用语" },
       { label: "企业采购", value: "支持合同、专票与多席位" },
-      { label: "授权方式", value: "个人买断，按需选配" },
+      { label: "授权方式", value: "V1.0 离线买断制，按需选配" },
     ],
   },
 ] as const;
@@ -51,7 +60,7 @@ const SCENARIOS = [
 const FAQS = [
   {
     q: "断网可以用吗？配方和原稿会上传吗？",
-    a: "可以。桌面版在本地完成所有计算，配方、检测数据与刀版原稿不上传服务器，激活码也在本机校验。",
+    a: "可以。桌面版在本地完成所有计算，配方、检测数据与刀版原稿零上传，离线激活码也在本机校验。",
   },
   {
     q: "为什么字框设为 3.0 mm，实际印出来的字会变矮？",
@@ -67,7 +76,7 @@ const FAQS = [
   },
   {
     q: "标准更新后还能升级规则库吗？",
-    a: "买断版包含当前覆盖的六项标准与规定，并附 1 年规则库更新和小版本升级；满 1 年后当前版本可继续离线使用。",
+    a: "V1.0 离线买断版包含当前覆盖的六项标准与规定，并附 1 年规则库更新和小版本升级；满 1 年后当前版本可继续离线使用。",
   },
   {
     q: "能装几台电脑？企业可以走对公和开票吗？",
@@ -75,215 +84,461 @@ const FAQS = [
   },
 ] as const;
 
-const DOWNLOAD_PKGS = [
+interface WorkbenchSku {
+  id: string;
+  listLabel: string;
+  statusTag: string;
+  passed: boolean;
+  productTitle: string;
+  heightBadge: string;
+  ingredientLead: string;
+  ingredientHighlight: string;
+  ingredientTail: string;
+  energy: string;
+  protein: string;
+  netWeight: string;
+  layerName: string;
+  summaryTag: string;
+  findings: ReadonlyArray<{
+    kind: "block" | "ok";
+    title: string;
+    detail: string;
+  }>;
+  exportLabel: string;
+}
+
+const WORKBENCH_SKUS: readonly WorkbenchSku[] = [
   {
-    id: "mac-arm",
-    label: "macOS · Apple Silicon（M1 / M2 / M3 / M4）",
-    file: "NutriLint-1.0.0-aarch64.dmg",
-    size: "待发布",
-    req: "macOS 13.0 及以上",
-    cmd: "shasum -a 256 NutriLint-1.0.0-aarch64.dmg",
+    id: "sku-01",
+    listLabel: "01 原味黄油曲奇 · 250g",
+    statusTag: "2 处必改",
+    passed: false,
+    productTitle: "黄油曲奇饼干",
+    heightBadge: "实印 2.18 mm ✕",
+    ingredientLead: "小麦粉、稀奶油、白砂糖、",
+    ingredientHighlight: "脱氢乙酸钠（GB 2760 禁用）",
+    ingredientTail: "、食用盐 · XX公司 监制",
+    energy: "2140 kJ / 25%",
+    protein: "6.8 g / 11%",
+    netWeight: "250 g (标称 3.0 mm)",
+    layerName: "NL_Proof_250g · 已拦截",
+    summaryTag: "2 必改 · 硬阻断",
+    findings: [
+      {
+        kind: "block",
+        title: "✕ 市监令 113 号 · 违禁称谓「监制」",
+        detail: "须删除称谓，紧邻同等清晰标示「委托方 / 受托方」",
+      },
+      {
+        kind: "block",
+        title: "✕ GB 2760-2024 · 烘焙禁用脱氢乙酸钠",
+        detail: "糕点/饼干类别已删除，请移除或核查原料带入",
+      },
+      {
+        kind: "ok",
+        title: "✓ 字高(mm)与营养表修约已预算",
+        detail: "建议字号 12.11 pt，实印可达 3.09 mm",
+      },
+    ],
+    exportLabel: "未通过国标校验 · 已硬阻断正式印前 PDF/X-1a 导出",
   },
   {
-    id: "mac-x64",
-    label: "macOS · Intel 芯片（x86_64）",
-    file: "NutriLint-1.0.0-x64.dmg",
-    size: "待发布",
-    req: "macOS 13.0 及以上",
-    cmd: "shasum -a 256 NutriLint-1.0.0-x64.dmg",
+    id: "sku-02",
+    listLabel: "02 海盐芝士曲奇 · 250g",
+    statusTag: "1 处必改",
+    passed: false,
+    productTitle: "海盐芝士曲奇饼干",
+    heightBadge: "实印 3.09 mm ✓",
+    ingredientLead: "小麦粉、干酪粉、食用海盐、",
+    ingredientHighlight: "酪蛋白酸钠（未加粗致敏原）",
+    ingredientTail: "、白砂糖",
+    energy: "2095 kJ / 25%",
+    protein: "7.4 g / 12%",
+    netWeight: "250 g (12.11 pt)",
+    layerName: "NL_Cheese_250g · 已拦截",
+    summaryTag: "1 必改 · 硬阻断",
+    findings: [
+      {
+        kind: "block",
+        title: "✕ GB 7718-2025 · 隐蔽致敏原未加粗提示",
+        detail: "「酪蛋白酸钠」属乳制品，须在配料表或紧邻处加粗标示",
+      },
+      {
+        kind: "ok",
+        title: "✓ GB 28050-2025 · 钠与能量 NRV% 核验通过",
+        detail: "修约间隔与“0”界限值已按现行国标校验",
+      },
+      {
+        kind: "ok",
+        title: "✓ 生产日期实印字高 3.09 mm 达标",
+        detail: "含 +3% 印前余量 · 思源黑体 K100 单色印",
+      },
+    ],
+    exportLabel: "致敏原未补全 · 已硬阻断正式印前 PDF/X-1a 导出",
   },
   {
-    id: "win-x64",
-    label: "Windows 10 / 11（64 位安装包）",
-    file: "NutriLint-1.0.0-x64-setup.exe",
-    size: "待发布",
-    req: "Windows 10 / 11 64-bit · 支持 AI & CorelDRAW 直连",
-    cmd: "certutil -hashfile NutriLint-1.0.0-x64-setup.exe SHA256",
+    id: "sku-03",
+    listLabel: "03 可可榛子曲奇 · 220g",
+    statusTag: "已通过",
+    passed: true,
+    productTitle: "可可榛子曲奇饼干",
+    heightBadge: "实印 3.09 mm ✓",
+    ingredientLead: "小麦粉、可可粉、",
+    ingredientHighlight: "榛子仁（含坚果，已加粗）",
+    ingredientTail: "、稀奶油、白砂糖",
+    energy: "2180 kJ / 26%",
+    protein: "7.9 g / 13%",
+    netWeight: "220 g (12.11 pt)",
+    layerName: "NL_Cocoa_220g · 可放行",
+    summaryTag: "0 必改 · 全项通过",
+    findings: [
+      {
+        kind: "ok",
+        title: "✓ GB 7718-2025 / 市监令 113 号全项通过",
+        detail: "委托方与受托方信息、SC 编号及致敏原标注规范",
+      },
+      {
+        kind: "ok",
+        title: "✓ GB 2760-2024 / GB 28050-2025 核验通过",
+        detail: "无烘焙禁用添加剂，营养成分表数值修约无误",
+      },
+      {
+        kind: "ok",
+        title: "✓ 印前物理精度达标（K100 纯黑单色）",
+        detail: "净含量 3.09 mm · 正文 2.06 mm · 防重影就绪",
+      },
+    ],
+    exportLabel: "国标全项通过 · 已放行正式印前 PDF/X-1a / EPS",
   },
-] as const;
+  {
+    id: "sku-04",
+    listLabel: "04 抹茶杏仁曲奇 · 200g",
+    statusTag: "已通过",
+    passed: true,
+    productTitle: "抹茶杏仁曲奇饼干",
+    heightBadge: "实印 3.09 mm ✓",
+    ingredientLead: "小麦粉、抹茶粉、",
+    ingredientHighlight: "巴旦木仁（含坚果，已加粗）",
+    ingredientTail: "、无水奶油、白砂糖",
+    energy: "2050 kJ / 24%",
+    protein: "7.2 g / 12%",
+    netWeight: "200 g (12.11 pt)",
+    layerName: "NL_Matcha_200g · 可放行",
+    summaryTag: "0 必改 · 全项通过",
+    findings: [
+      {
+        kind: "ok",
+        title: "✓ GB 7718-2025 净含量与字符高度达标",
+        detail: "反算字号 12.11 pt，印前冗余 +3% 达标",
+      },
+      {
+        kind: "ok",
+        title: "✓ 隐蔽致敏原（麸质、乳、坚果）全部加粗",
+        detail: "已生成带 SHA-256 指纹的签字确认单 PDF",
+      },
+      {
+        kind: "ok",
+        title: "✓ AI / Win CDR 独立矢量图层已就绪",
+        detail: "原包装刀线无损保留 · 支持 Ctrl+Z 一步撤销",
+      },
+    ],
+    exportLabel: "国标全项通过 · 已放行正式印前 PDF/X-1a / EPS",
+  },
+];
+
+// Show BLOCK -> PASS immediately on first auto transition for maximum narrative clarity
+const AUTO_SKU_SEQUENCE = [0, 2, 1, 3] as const;
+const WORKBENCH_CYCLE_MS = 4500;
 
 export const NutriLintDesktopWindow: React.FC<{ onOpenDownload: () => void }> = ({
   onOpenDownload,
-}) => (
-  <div className="space-y-4">
-    <div
-      className="rounded-[12px] overflow-hidden"
-      style={{
-        backgroundColor: "#14161A",
-        color: "#F3F4F6",
-        border: "1px solid rgba(255,255,255,0.12)",
-        boxShadow: "0 28px 64px -24px rgba(0,0,0,0.48)",
-      }}
-      role="region"
-      aria-label="食标尺桌面客户端三栏工作台界面预览"
-    >
-      {/* Window chrome */}
-      <div
-        className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 nl-mono text-[11px]"
-        style={{
-          backgroundColor: "#0D0F13",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
-          color: "#9AA4B6",
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
-          </span>
-          <span className="text-[#E5E7EB]">食标尺 NutriLint v1.0</span>
-          <span className="hidden sm:inline opacity-60">— 黄油曲奇饼干 250g（8 口味系列）</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden md:inline text-[10.5px] px-2 py-0.5 rounded bg-white/5 text-[#C6C9CE]">
-            AI / CDR 桥接就绪
-          </span>
-          <span style={{ color: "#9BC8BA" }}>● 本机离线 · 0 KB 上传</span>
-        </div>
-      </div>
+}) => {
+  const [seqPos, setSeqPos] = useState(0);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [scanTick, setScanTick] = useState(0);
 
-      {/* Three-pane studio shell */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
-        {/* Left pane: SKU & Recipe */}
-        <div className="lg:col-span-3 p-4 space-y-3" style={{ backgroundColor: "#111317" }}>
-          <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
-            <span>配方与系列 SKU</span>
-            <span>8 口味</span>
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inView = useInViewport(containerRef, { threshold: 0.22 });
+  const reduced = useReducedMotion();
+
+  const runningAuto = autoPlay && inView && !hovered && !reduced;
+
+  useEffect(() => {
+    if (!runningAuto) return;
+    const timer = window.setTimeout(() => {
+      const nextPos = getNextAutoIndex(seqPos, AUTO_SKU_SEQUENCE.length);
+      setSeqPos(nextPos);
+      setSelectedIdx(AUTO_SKU_SEQUENCE[nextPos]!);
+      setScanTick((t) => t + 1);
+    }, WORKBENCH_CYCLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [runningAuto, seqPos]);
+
+  const sku = WORKBENCH_SKUS[selectedIdx] ?? WORKBENCH_SKUS[0]!;
+
+  const handleSelectSku = (idx: number) => {
+    setAutoPlay(false);
+    setSelectedIdx(idx);
+    setScanTick((t) => t + 1);
+  };
+
+  return (
+    <div ref={containerRef} className="space-y-4">
+      <div
+        className="rounded-[12px] overflow-hidden"
+        style={{
+          backgroundColor: "#14161A",
+          color: "#F3F4F6",
+          border: "1px solid rgba(255,255,255,0.12)",
+          boxShadow: "0 28px 64px -24px rgba(0,0,0,0.48)",
+        }}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        role="region"
+        aria-label="食标尺桌面客户端单屏编译工作台实时演示"
+      >
+        {/* Window chrome */}
+        <div
+          className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 nl-mono text-[11px]"
+          style={{
+            backgroundColor: "#0D0F13",
+            borderBottom: "1px solid rgba(255,255,255,0.08)",
+            color: "#9AA4B6",
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
+            </span>
+            <span className="text-[#E5E7EB]">食标尺 NutriLint v1.0</span>
+            <span className="hidden sm:inline opacity-60">— 单屏编译 · 确定性规则引擎</span>
           </div>
-          <div className="space-y-1.5 text-[12px]">
-            {[
-              { name: "01 原味黄油曲奇 · 250g", status: "2 处必改", active: true },
-              { name: "02 海盐芝士曲奇 · 250g", status: "待核对", active: false },
-              { name: "03 可可榛子曲奇 · 220g", status: "已通过", active: false },
-              { name: "04 抹茶杏仁曲奇 · 200g", status: "已通过", active: false },
-            ].map((sku) => (
-              <div
-                key={sku.name}
-                className="px-2.5 py-2 rounded-[6px] flex items-center justify-between gap-2"
-                style={{
-                  backgroundColor: sku.active ? "rgba(255,137,110,0.12)" : "rgba(255,255,255,0.03)",
-                  border: sku.active ? "1px solid rgba(255,137,110,0.35)" : "1px solid transparent",
-                }}
-              >
-                <span className="truncate text-[#E5E7EB]">{sku.name}</span>
-                <span
-                  className="nl-mono text-[10px] shrink-0"
-                  style={{ color: sku.status === "已通过" ? "#9BC8BA" : "#FFB09C" }}
-                >
-                  {sku.status}
+          <div className="flex items-center gap-3">
+            <span className="hidden md:inline text-[10.5px] text-[#C6C9CE]">
+              {runningAuto ? "自动巡检演示中 · 点击左侧 SKU 可接管" : "手动检视模式"}
+            </span>
+            <span style={{ color: "#9BC8BA" }}>本机离线 · 零上传</span>
+          </div>
+        </div>
+
+        {/* Three-pane studio shell */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+          {/* Left pane: Interactive SKU & Recipe List */}
+          <div className="lg:col-span-3 p-4 space-y-3 flex flex-col justify-between" style={{ backgroundColor: "#111317" }}>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
+                <span>配方与系列 SKU</span>
+                <span>点击切换</span>
+              </div>
+              <div className="space-y-1.5 text-[12px]" role="group" aria-label="选择演示 SKU">
+                {WORKBENCH_SKUS.map((item, idx) => {
+                  const active = idx === selectedIdx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSelectSku(idx)}
+                      className="w-full px-2.5 py-2.5 rounded-[6px] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                      style={{
+                        backgroundColor: active
+                          ? item.passed
+                            ? "rgba(155,200,186,0.14)"
+                            : "rgba(255,137,110,0.14)"
+                          : "rgba(255,255,255,0.025)",
+                        border: active
+                          ? item.passed
+                            ? "1px solid rgba(155,200,186,0.42)"
+                            : "1px solid rgba(255,137,110,0.42)"
+                          : "1px solid transparent",
+                      }}
+                    >
+                      <span className="truncate text-[#E5E7EB]">{item.listLabel}</span>
+                      <span
+                        className="nl-mono text-[10px] shrink-0"
+                        style={{ color: item.passed ? "#9BC8BA" : "#FFB09C" }}
+                      >
+                        {item.statusTag}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-white/10 space-y-2">
+              <div className="flex items-center justify-between nl-mono text-[10px] text-[#8B95A7]">
+                <span>导出门禁</span>
+                <span style={{ color: sku.passed ? "#9BC8BA" : "#FFB09C" }}>
+                  {sku.passed ? "已放行" : "硬阻断"}
                 </span>
               </div>
-            ))}
+              <div className="nl-tour-bar" style={{ background: "rgba(255,255,255,0.08)" }}>
+                {runningAuto && (
+                  <div
+                    key={`wb-prog-${scanTick}`}
+                    className={`nl-tour-bar-fill ${sku.passed ? "is-ok" : ""}`}
+                    style={{ "--nl-tour-ms": `${WORKBENCH_CYCLE_MS}ms` } as React.CSSProperties}
+                  />
+                )}
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Center pane: Physical Proof Paper */}
-        <div className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between gap-4" style={{ backgroundColor: "#17191E" }}>
-          <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
-            <span>印前矢量校样（全标签终稿）</span>
-            <span className="text-[#9BC8BA]">K=100% 纯黑 · 思源黑体</span>
-          </div>
-          <div
-            className="rounded-[6px] p-4 space-y-2.5 text-[#202226]"
-            style={{ backgroundColor: "#FAFAFB", border: "1px solid #CFD4DC" }}
-          >
-            <div className="flex items-baseline justify-between border-b border-[#202226] pb-1.5">
-              <span className="nl-serif text-[16px] font-bold">黄油曲奇饼干</span>
-              <span className="nl-mono text-[10px] px-1.5 py-0.5 rounded bg-[#E6F2EE] text-[#285445]">
-                实印 3.09 mm ✓
-              </span>
+          {/* Center pane: Physical Proof Paper with Optical Scanline */}
+          <div className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[268px]" style={{ backgroundColor: "#17191E" }}>
+            <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
+              <span>印前矢量校样（单屏编译）</span>
+              <span className="text-[#9BC8BA]">K=100% 纯黑 · 思源黑体</span>
             </div>
-            <div className="text-[11px] leading-relaxed text-[#333840]">
-              <strong>配料：</strong>小麦粉、稀奶油、白砂糖、
-              <span className="px-1 rounded bg-[#FDE8E4] text-[#963E2B] font-medium">
-                酪蛋白酸钠（含乳制品）
-              </span>
-              、食用盐
+            <div
+              className="rounded-[6px] p-4 space-y-2.5 text-[#202226] relative overflow-hidden"
+              style={{
+                backgroundColor: "#FAFAFB",
+                border: `1.5px solid ${sku.passed ? "#376453" : "#AA3E2D"}`,
+                transition: "border-color 260ms ease",
+              }}
+            >
+              {!reduced && inView && (
+                <div
+                  key={`wb-beam-${scanTick}`}
+                  className={`nl-laser-beam is-once ${sku.passed ? "is-ok" : "is-fail"}`}
+                  aria-hidden="true"
+                />
+              )}
+              <div key={sku.id} className="space-y-2.5 nl-fade-up">
+                <div className="flex items-baseline justify-between gap-2 border-b border-[#202226] pb-1.5">
+                  <span className="nl-serif text-[16px] font-bold">{sku.productTitle}</span>
+                  <span
+                    className="nl-mono text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0"
+                    style={{
+                      backgroundColor: sku.passed ? "#E6F2EE" : "#FDE8E4",
+                      color: sku.passed ? "#285445" : "#963E2B",
+                    }}
+                  >
+                    {sku.heightBadge}
+                  </span>
+                </div>
+                <div className="text-[11px] leading-relaxed text-[#333840]">
+                  <strong>配料：</strong>
+                  {sku.ingredientLead}
+                  <span
+                    className="px-1 rounded font-medium"
+                    style={{
+                      backgroundColor: sku.passed ? "#E6F2EE" : "#FDE8E4",
+                      color: sku.passed ? "#285445" : "#963E2B",
+                    }}
+                  >
+                    {sku.ingredientHighlight}
+                  </span>
+                  {sku.ingredientTail}
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-[#D8DCE2] nl-mono text-[10px] text-[#535961]">
+                  <div>
+                    <div>能量</div>
+                    <strong className="text-[#202226]">{sku.energy}</strong>
+                  </div>
+                  <div>
+                    <div>蛋白质</div>
+                    <strong className="text-[#202226]">{sku.protein}</strong>
+                  </div>
+                  <div>
+                    <div>净含量</div>
+                    <strong className="text-[#202226]">{sku.netWeight}</strong>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-[#D8DCE2] nl-mono text-[10px] text-[#535961]">
-              <div>
-                <div>能量</div>
-                <strong className="text-[#202226]">2140 kJ / 25%</strong>
-              </div>
-              <div>
-                <div>蛋白质</div>
-                <strong className="text-[#202226]">6.8 g / 11%</strong>
-              </div>
-              <div>
-                <div>净含量</div>
-                <strong className="text-[#202226]">250 g (12.11 pt)</strong>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-[11.5px] text-[#9AA4B6]">
-            <span>独立图层：NL_Proof_250g · 支持 Ctrl+Z 一步撤销</span>
-            <span className="nl-mono text-[#E5E7EB]">PDF / EPS</span>
-          </div>
-        </div>
 
-        {/* Right pane: Compliance Diagnostics */}
-        <div className="lg:col-span-4 p-4 space-y-2.5" style={{ backgroundColor: "#111317" }}>
-          <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
-            <span>六大国标逐条核验</span>
-            <span className="text-[#FFB09C]">2 必改 · 1 提示</span>
+            {/* Hard-block / pass gate bar directly inside the studio */}
+            <div
+              key={`gate-${sku.id}`}
+              className="nl-stamp-pop rounded-[6px] px-3 py-2 flex items-center justify-between gap-2 text-[11px] nl-mono"
+              style={{
+                backgroundColor: sku.passed ? "rgba(55, 100, 83, 0.24)" : "rgba(170, 62, 45, 0.22)",
+                border: `1px solid ${sku.passed ? "rgba(155, 200, 186, 0.45)" : "rgba(255, 137, 110, 0.45)"}`,
+                color: sku.passed ? "#BFE3D7" : "#FFB8A6",
+              }}
+            >
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                {sku.passed ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span className="truncate">{sku.exportLabel}</span>
+              </span>
+              <span className="shrink-0 opacity-85">PDF/X-1a</span>
+            </div>
           </div>
-          <div
-            className="p-2.5 rounded-[6px] text-[12px] space-y-0.5"
-            style={{ backgroundColor: "rgba(255,137,110,0.13)", color: "#FFB09C" }}
-          >
-            <div className="font-semibold">✕ 市监令 113 号 · 违禁称谓「监制」</div>
-            <div className="text-[11px] opacity-85">须改为同等清晰标示「委托方 / 受托方」</div>
-          </div>
-          <div
-            className="p-2.5 rounded-[6px] text-[12px] space-y-0.5"
-            style={{ backgroundColor: "rgba(255,137,110,0.13)", color: "#FFB09C" }}
-          >
-            <div className="font-semibold">✕ GB 2760-2024 · 烘焙禁用脱氢乙酸钠</div>
-            <div className="text-[11px] opacity-85">糕点/饼干类别已删除，请核查原料带入</div>
-          </div>
-          <div
-            className="p-2.5 rounded-[6px] text-[12px] space-y-0.5"
-            style={{ backgroundColor: "rgba(155,200,186,0.13)", color: "#9BC8BA" }}
-          >
-            <div className="font-semibold">✓ 字高与营养表修约已自动修正</div>
-            <div className="text-[11px] opacity-85">生产日期 3.09 mm · 正文 2.06 mm</div>
+
+          {/* Right pane: Deterministic Compliance Diagnostics */}
+          <div className="lg:col-span-4 p-4 space-y-2.5 min-h-[268px]" style={{ backgroundColor: "#111317" }}>
+            <div className="flex items-center justify-between nl-mono text-[10px] tracking-[0.08em] text-[#8B95A7]">
+              <span>六大国标逐条核验</span>
+              <span style={{ color: sku.passed ? "#9BC8BA" : "#FFB09C" }}>{sku.summaryTag}</span>
+            </div>
+            <div key={`findings-${sku.id}`} className="space-y-2.5">
+              {sku.findings.map((finding, idx) => (
+                <div
+                  key={finding.title}
+                  className="p-2.5 rounded-[6px] text-[12px] space-y-0.5 nl-stagger-item"
+                  style={
+                    {
+                      "--nl-stagger-index": idx,
+                      backgroundColor:
+                        finding.kind === "ok"
+                          ? "rgba(155,200,186,0.13)"
+                          : "rgba(255,137,110,0.13)",
+                      color: finding.kind === "ok" ? "#9BC8BA" : "#FFB09C",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="font-semibold">{finding.title}</div>
+                  <div className="text-[11px] opacity-85">{finding.detail}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div
-      className="rounded-[10px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[12.5px]"
-      style={{
-        backgroundColor: "var(--nl-panel)",
-        border: "1px solid var(--nl-faint)",
-        color: "var(--nl-second)",
-      }}
-    >
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-        <span>
-          <strong style={{ color: "var(--nl-text)" }}>系统支持：</strong>Windows 10/11（支持 AI & CDR）· macOS 13+
-        </span>
-        <span>
-          <strong style={{ color: "var(--nl-text)" }}>当前状态：</strong>v1.0 打包与公证收尾中，即将开放下载
-        </span>
-        <span>
-          <strong style={{ color: "var(--nl-text)" }}>法规库时效：</strong>已对齐 2026 现行六大国标（含市监令 113 号）
-        </span>
-      </div>
-      <button
-        type="button"
-        onClick={onOpenDownload}
-        className="inline-flex items-center gap-1.5 font-medium cursor-pointer hover:opacity-80"
-        style={{ color: "var(--nl-accent)" }}
+      <div
+        className="rounded-[10px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[12.5px]"
+        style={{
+          backgroundColor: "var(--nl-panel)",
+          border: "1px solid var(--nl-faint)",
+          color: "var(--nl-second)",
+        }}
       >
-        <span>查看桌面版进度</span>
-        <ArrowRight className="w-3.5 h-3.5" />
-      </button>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <span>
+            <strong style={{ color: "var(--nl-text)" }}>系统支持：</strong>Windows 10/11（支持 AI & CDR）· macOS 13+
+          </span>
+          <span>
+            <strong style={{ color: "var(--nl-text)" }}>当前状态：</strong>v1.0 打包与公证收尾中，即将开放下载
+          </span>
+          <span>
+            <strong style={{ color: "var(--nl-text)" }}>法规库时效：</strong>已对齐现行六大国标（含市监令 113 号）
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenDownload}
+          className="inline-flex items-center gap-1.5 font-medium cursor-pointer hover:opacity-80 whitespace-nowrap"
+          style={{ color: "var(--nl-accent)" }}
+        >
+          <span>查看桌面版进度</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const NutriLintScenarios: React.FC = () => {
   const [selected, setSelected] = useState<(typeof SCENARIOS)[number]["id"]>("qa");
@@ -291,81 +546,85 @@ export const NutriLintScenarios: React.FC = () => {
 
   return (
     <section id="scenarios" className="max-w-[1328px] w-full mx-auto px-6 pb-16 lg:pb-20 space-y-6">
-      <div className="space-y-2">
-        <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
-          适用角色
-        </p>
-        <h2
-          className="nl-serif text-[26px] sm:text-[34px] font-semibold tracking-[-0.015em]"
-          style={{ color: "var(--nl-text)" }}
-        >
-          适用场景
-        </h2>
-      </div>
-
-      <div
-        className="flex flex-wrap gap-6"
-        role="tablist"
-        aria-label="适用角色切换"
-        style={{ borderBottom: "1px solid var(--nl-faint)" }}
-      >
-        {SCENARIOS.map((item) => {
-          const active = item.id === selected;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSelected(item.id)}
-              className="pb-3.5 text-[14.5px] font-medium cursor-pointer transition-colors -mb-[1px]"
-              style={{
-                borderBottom: active ? "2px solid var(--nl-text)" : "2px solid transparent",
-                color: active ? "var(--nl-text)" : "var(--nl-muted)",
-              }}
-            >
-              {item.tab}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        role="tabpanel"
-        className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
-      >
-        <div className="lg:col-span-7 space-y-3.5">
+      <EditorialHairline />
+      <RevealBlock className="pt-8 space-y-6">
+        <div className="space-y-2">
           <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
-            {current.kicker}
+            适用角色
           </p>
-          <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug tracking-[-0.015em]">
-            {current.title}
-          </h3>
-          <p className="text-[14.5px] leading-[1.75] max-w-[540px]" style={{ color: "var(--nl-second)" }}>
-            {current.desc}
-          </p>
+          <h2
+            className="nl-serif text-[26px] sm:text-[34px] font-semibold tracking-[-0.015em]"
+            style={{ color: "var(--nl-text)" }}
+          >
+            适用场景
+          </h2>
         </div>
 
-        <dl
-          className="lg:col-span-5 divide-y"
-          style={{
-            borderTop: "1px solid var(--nl-faint)",
-            borderBottom: "1px solid var(--nl-faint)",
-            borderColor: "var(--nl-faint)",
-          }}
+        <div
+          className="flex flex-wrap gap-6"
+          role="tablist"
+          aria-label="适用角色切换"
+          style={{ borderBottom: "1px solid var(--nl-faint)" }}
         >
-          {current.metrics.map((m) => (
-            <div
-              key={m.label}
-              className="py-4 flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 text-[13.5px]"
-              style={{ borderColor: "var(--nl-faint)" }}
-            >
-              <dt style={{ color: "var(--nl-muted)" }}>{m.label}</dt>
-              <dd className="font-medium sm:text-right" style={{ color: "var(--nl-text)" }}>{m.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+          {SCENARIOS.map((item) => {
+            const active = item.id === selected;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelected(item.id)}
+                className="pb-3.5 text-[14.5px] font-medium cursor-pointer transition-colors -mb-[1px] whitespace-nowrap"
+                style={{
+                  borderBottom: active ? "2px solid var(--nl-text)" : "2px solid transparent",
+                  color: active ? "var(--nl-text)" : "var(--nl-muted)",
+                }}
+              >
+                {item.tab}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          key={current.id}
+          role="tabpanel"
+          className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start min-h-[196px] nl-fade-up"
+        >
+          <div className="lg:col-span-7 space-y-3.5">
+            <p className="text-[12.5px]" style={{ color: "var(--nl-muted)" }}>
+              {current.kicker}
+            </p>
+            <h3 className="nl-serif text-[24px] sm:text-[28px] font-semibold leading-snug tracking-[-0.015em]">
+              {current.title}
+            </h3>
+            <p className="text-[14.5px] leading-[1.75] max-w-[540px]" style={{ color: "var(--nl-second)" }}>
+              {current.desc}
+            </p>
+          </div>
+
+          <dl
+            className="lg:col-span-5 divide-y"
+            style={{
+              borderTop: "1px solid var(--nl-faint)",
+              borderBottom: "1px solid var(--nl-faint)",
+              borderColor: "var(--nl-faint)",
+            }}
+          >
+            {current.metrics.map((m) => (
+              <div
+                key={m.label}
+                className="py-4 flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 text-[13.5px]"
+                style={{ borderColor: "var(--nl-faint)" }}
+              >
+                <dt style={{ color: "var(--nl-muted)" }}>{m.label}</dt>
+                <dd className="font-medium sm:text-right" style={{ color: "var(--nl-text)" }}>{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </RevealBlock>
     </section>
   );
 };
@@ -374,58 +633,65 @@ export const NutriLintFaq: React.FC = () => {
   const [openIdx, setOpenIdx] = useState<number>(0);
 
   return (
-    <>
-      <section id="faq" className="max-w-[1328px] w-full mx-auto px-6 pb-16 space-y-6">
-      <div className="space-y-2">
-        <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
-          05 / 常见问题
+    <section id="faq" className="max-w-[1328px] w-full mx-auto px-6 pb-16 space-y-6">
+      <EditorialHairline />
+      <RevealBlock className="pt-8 space-y-6">
+        <div className="space-y-2">
+          <div className="nl-mono text-[12.5px] tracking-[0.12em]" style={{ color: "var(--nl-accent)" }}>
+            05 / 常见问题
+          </div>
+          <h2
+            className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]"
+            style={{ color: "var(--nl-text)" }}
+          >
+            购买和使用前最常问的 6 个问题
+          </h2>
         </div>
-        <h2
-          className="nl-serif text-[28px] sm:text-[36px] font-semibold tracking-[-0.015em]"
-          style={{ color: "var(--nl-text)" }}
-        >
-          购买和使用前最常问的 6 个问题
-        </h2>
-      </div>
 
-      <div className="grid gap-2.5">
-        {FAQS.map((item, idx) => {
-          const isOpen = openIdx === idx;
-          return (
-            <article
-              key={item.q}
-              className="rounded-[10px] overflow-hidden"
-              style={{
-                backgroundColor: "var(--nl-panel)",
-                border: isOpen ? "1px solid var(--nl-line)" : "1px solid var(--nl-faint)",
-              }}
-            >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left text-[15px] font-semibold cursor-pointer"
-                style={{ color: "var(--nl-text)" }}
+        <div className="grid gap-2.5">
+          {FAQS.map((item, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <article
+                key={item.q}
+                className="rounded-[10px] overflow-hidden transition-colors duration-200"
+                style={{
+                  backgroundColor: "var(--nl-panel)",
+                  border: isOpen ? "1px solid var(--nl-line)" : "1px solid var(--nl-faint)",
+                }}
               >
-                <span>{item.q}</span>
-                <span className="nl-mono text-[18px] shrink-0" style={{ color: "var(--nl-accent)" }}>
-                  {isOpen ? "−" : "+"}
-                </span>
-              </button>
-              {isOpen && (
-                <p
-                  className="px-5 pb-4 text-[14px] leading-relaxed"
-                  style={{ color: "var(--nl-second)" }}
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left text-[15px] font-semibold cursor-pointer"
+                  style={{ color: "var(--nl-text)" }}
                 >
-                  {item.a}
-                </p>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                  <span>{item.q}</span>
+                  <span
+                    className="nl-mono text-[18px] shrink-0 transition-transform duration-200"
+                    style={{
+                      color: "var(--nl-accent)",
+                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                    }}
+                  >
+                    {isOpen ? "−" : "+"}
+                  </span>
+                </button>
+                <MotionCollapse open={isOpen}>
+                  <p
+                    className="px-5 pb-4 text-[14px] leading-relaxed"
+                    style={{ color: "var(--nl-second)" }}
+                  >
+                    {item.a}
+                  </p>
+                </MotionCollapse>
+              </article>
+            );
+          })}
+        </div>
+      </RevealBlock>
     </section>
-    </>
   );
 };
 
@@ -453,7 +719,6 @@ export const NutriLintDownloadModal: React.FC<{
     document.addEventListener("keydown",key);
     return ()=>{document.removeEventListener("keydown",key);document.body.style.overflow=old;prev?.focus({preventScroll:true})};
   },[open]);
-  if (!open) return null;
   const pkg = RELEASE_ARTIFACTS.find((p) => p.id === selectedId) ?? RELEASE_ARTIFACTS[0];
 
   const handleCopy = () => {
@@ -465,24 +730,19 @@ export const NutriLintDownloadModal: React.FC<{
 
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)" }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="食标尺桌面版发布进度" ref={panel}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <MotionModal
+      open={open}
+      onClose={onClose}
+      ariaLabel="食标尺桌面版发布进度"
+      panelRef={panel}
+      backdropClassName="bg-black/60 backdrop-blur-[6px]"
+      panelClassName="w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[10px] p-6 sm:p-8 space-y-6"
+      panelStyle={{
+        backgroundColor: "var(--nl-panel)",
+        border: "1px solid var(--nl-line)",
+        color: "var(--nl-text)",
       }}
     >
-      <div
-        className="w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[10px] p-6 sm:p-8 space-y-6"
-        style={{
-          backgroundColor: "var(--nl-panel)",
-          border: "1px solid var(--nl-line)",
-          color: "var(--nl-text)",
-        }}
-      >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
@@ -614,7 +874,7 @@ export const NutriLintDownloadModal: React.FC<{
               </div>
             )}
             <div className="flex items-center justify-between gap-2">
-              <code className="block nl-mono text-[11px] p-2.5 rounded-[4px] overflow-x-auto flex-1" style={{ backgroundColor: "var(--nl-well)" }}>
+              <code className="block nl-mono text-[11px] p-2.5 rounded-[4px] overflow-x-auto flex-1 nl-subtle-scroll" style={{ backgroundColor: "var(--nl-well)" }}>
                 {pkg.cmd}
               </code>
               <button
@@ -648,8 +908,7 @@ export const NutriLintDownloadModal: React.FC<{
             </span>
           </span>
         </div>
-      </div>
-    </div>
+    </MotionModal>
   );
 };
 
@@ -659,17 +918,6 @@ export const NutriLintContactModal: React.FC<{
 }> = ({ open, onClose }) => {
   const [copied, setCopied] = useState<"email" | "qq" | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const copy = (kind: "email" | "qq", value: string) => {
     navigator.clipboard?.writeText(value).catch(() => {});
     setCopied(kind);
@@ -677,25 +925,19 @@ export const NutriLintContactModal: React.FC<{
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0,0,0,0.62)", backdropFilter: "blur(6px)" }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="联系我们"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <MotionModal
+      open={open}
+      onClose={onClose}
+      ariaLabel="联系我们"
+      backdropClassName="bg-black/62 backdrop-blur-[6px]"
+      panelClassName="w-full max-w-[520px] rounded-[14px] p-6 sm:p-7 space-y-5"
+      panelStyle={{
+        backgroundColor: "var(--nl-panel)",
+        border: "1px solid var(--nl-line)",
+        color: "var(--nl-text)",
+        boxShadow: "0 24px 64px rgba(0,0,0,0.35)",
       }}
     >
-      <div
-        className="w-full max-w-[520px] rounded-[14px] p-6 sm:p-7 space-y-5"
-        style={{
-          backgroundColor: "var(--nl-panel)",
-          border: "1px solid var(--nl-line)",
-          color: "var(--nl-text)",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.35)",
-        }}
-      >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <h3 className="nl-serif text-[24px] font-semibold leading-tight">联系我们</h3>
@@ -774,35 +1016,26 @@ export const NutriLintContactModal: React.FC<{
         <p className="text-[12.5px] leading-relaxed" style={{ color: "var(--nl-muted)" }}>
           无需发送保密配方或未上市原稿，描述问题或脱敏截图即可。
         </p>
-      </div>
-    </div>
+    </MotionModal>
   );
 };
 
 export const NutriLintPrivacyModal: React.FC<{
   open: boolean;
   onClose: () => void;
-}> = ({ open, onClose }) => {
-  if (!open) return null;
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)" }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="隐私与离线运行说明"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="w-full max-w-[560px] rounded-[14px] p-6 sm:p-7 space-y-4"
-        style={{
-          backgroundColor: "var(--nl-panel)",
-          border: "1px solid var(--nl-line)",
-          color: "var(--nl-text)",
-        }}
-      >
+}> = ({ open, onClose }) => (
+  <MotionModal
+    open={open}
+    onClose={onClose}
+    ariaLabel="隐私与离线运行说明"
+    backdropClassName="bg-black/60 backdrop-blur-[6px]"
+    panelClassName="w-full max-w-[560px] rounded-[14px] p-6 sm:p-7 space-y-4"
+    panelStyle={{
+      backgroundColor: "var(--nl-panel)",
+      border: "1px solid var(--nl-line)",
+      color: "var(--nl-text)",
+    }}
+  >
         <div className="flex items-start justify-between gap-4">
           <h3 className="nl-serif text-[22px] font-semibold">隐私与断网运行说明</h3>
           <button
@@ -829,7 +1062,5 @@ export const NutriLintPrivacyModal: React.FC<{
             终稿默认采用开源可商用的思源黑体（SIL OFL 1.1），不捆绑商业字库。
           </li>
         </ul>
-      </div>
-    </div>
-  );
-};
+  </MotionModal>
+);

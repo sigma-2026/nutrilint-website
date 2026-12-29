@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Cpu, Layers, Ruler, ScanLine, Sparkles, Zap } from "lucide-react";
+import { computeOpticalWipePercent, computeScrollSplitProgress } from "../lib/motionMath.ts";
+import { useInViewport, useReducedMotion } from "./MotionPrimitives.tsx";
 
 /**
  * 2px GPU-composited hairline scroll progress bar pinned to the top edge.
@@ -782,10 +784,11 @@ const PREPRESS_LAYERS = [
 ] as const;
 
 /**
- * Interactive CMYK Misregistration Simulator + Interactive Channel-Toggled 3D Layer Stack.
+ * Interactive Optical Wiper CMYK Misregistration Comparator + Scroll-Scrubbed 3D 4-Plate Layer Stack.
+ * Uses direct CSS custom property updates in rAF for silky 60fps compositor-only motion (zero React re-renders per frame).
  */
 export const PrepressPlateLab: React.FC = () => {
-  const [misreg, setMisreg] = useState(true);
+  const [wipeMode, setWipeMode] = useState<"auto" | "misreg" | "k100">("auto");
   const [exploded, setExploded] = useState(true);
   const [activeChannels, setActiveChannels] = useState<Record<string, boolean>>({
     单黑文字: true,
@@ -793,33 +796,92 @@ export const PrepressPlateLab: React.FC = () => {
     二维码: true,
     白墨铺底: true,
   });
-  const stackRef = useRef<HTMLDivElement>(null);
 
+  const labRef = useRef<HTMLDivElement>(null);
+  const wiperStageRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const pointerHoverRef = useRef(false);
+  const reduced = useReducedMotion();
+  const inView = useInViewport(labRef, { threshold: 0.15 });
+
+  // 1) Smooth ambient optical wiper sweeping CMYK ghosting vs crisp K100 single-black
+  useEffect(() => {
+    const stage = wiperStageRef.current;
+    if (!stage) return;
+
+    if (wipeMode === "misreg") {
+      stage.style.setProperty("--nl-wipe", "96%");
+      return;
+    }
+    if (wipeMode === "k100") {
+      stage.style.setProperty("--nl-wipe", "4%");
+      return;
+    }
+    if (reduced || !inView) {
+      stage.style.setProperty("--nl-wipe", "50%");
+      return;
+    }
+
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (!pointerHoverRef.current && wiperStageRef.current) {
+        const pct = computeOpticalWipePercent(now - start, 6400, 14, 86);
+        wiperStageRef.current.style.setProperty("--nl-wipe", `${pct.toFixed(2)}%`);
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [wipeMode, inView, reduced]);
+
+  // 2) Scroll-scrubbed 3D separation & isometric pitch for the 4 prepress plates
   useEffect(() => {
     const el = stackRef.current;
     if (!el) return;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced) {
+      el.style.setProperty("--nl-plate-spread", exploded ? "1" : "0");
+      el.style.setProperty("--nl-scroll-tilt", "0");
+      return;
+    }
 
     let raf = 0;
     const update = () => {
       raf = 0;
-      const rect = el.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
+      const target = stackRef.current;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      const norm = Math.max(-1, Math.min(1, (center - vh / 2) / (vh / 2)));
-      el.style.setProperty("--nl-scroll-tilt", norm.toFixed(3));
+      const { spread, tilt } = computeScrollSplitProgress(rect.top, rect.height, vh);
+      target.style.setProperty("--nl-plate-spread", exploded ? spread.toFixed(3) : "0");
+      target.style.setProperty("--nl-scroll-tilt", tilt.toFixed(3));
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(update);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [exploded, reduced]);
+
+  const handleWiperPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = Math.max(4, Math.min(96, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+    pointerHoverRef.current = true;
+    e.currentTarget.style.setProperty("--nl-wipe", `${pct.toFixed(2)}%`);
+  };
+
+  const handleWiperPointerLeave = () => {
+    pointerHoverRef.current = false;
+  };
 
   const toggleChannel = (key: string) => {
     setActiveChannels((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -827,6 +889,7 @@ export const PrepressPlateLab: React.FC = () => {
 
   return (
     <div
+      ref={labRef}
       className="rounded-[12px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
       style={{
         backgroundColor: "var(--nl-panel)",
@@ -837,66 +900,100 @@ export const PrepressPlateLab: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-accent)" }}>
             <Sparkles className="w-4 h-4" />
-            <span>小字防套印重影对比</span>
+            <span>小字防套印重影 · 光学分界对比</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setMisreg(true)}
-              className="px-3 py-1.5 rounded-[5px] text-[11.5px] font-medium cursor-pointer nl-press"
-              style={{
-                border: "1px solid var(--nl-line)",
-                backgroundColor: misreg ? "var(--nl-button)" : "transparent",
-                color: misreg ? "var(--nl-on-button)" : "var(--nl-text)",
-              }}
-            >
-              四色黑 0.15mm 错位
-            </button>
-            <button
-              type="button"
-              onClick={() => setMisreg(false)}
-              className="px-3 py-1.5 rounded-[5px] text-[11.5px] font-medium cursor-pointer nl-press"
-              style={{
-                border: "1px solid var(--nl-line)",
-                backgroundColor: !misreg ? "var(--nl-ok)" : "transparent",
-                color: !misreg ? "#101113" : "var(--nl-text)",
-              }}
-            >
-              食标尺纯黑单色印
-            </button>
+          <div className="flex items-center gap-1.5" role="group" aria-label="对比模式">
+            {[
+              { id: "auto", label: "光学巡扫" },
+              { id: "misreg", label: "四色黑错位" },
+              { id: "k100", label: "K100 纯黑" },
+            ].map((btn) => {
+              const active = wipeMode === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setWipeMode(btn.id as "auto" | "misreg" | "k100")}
+                  className="px-2.5 py-1.5 rounded-[5px] text-[11.5px] font-medium cursor-pointer nl-press whitespace-nowrap"
+                  style={{
+                    border: "1px solid var(--nl-line)",
+                    backgroundColor:
+                      active && btn.id === "k100"
+                        ? "var(--nl-ok)"
+                        : active
+                          ? "var(--nl-button)"
+                          : "transparent",
+                    color:
+                      active && btn.id === "k100"
+                        ? "#101113"
+                        : active
+                          ? "var(--nl-on-button)"
+                          : "var(--nl-text)",
+                  }}
+                >
+                  {btn.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <div
-          className="rounded-[8px] p-5 space-y-3"
-          style={{
-            backgroundColor: "var(--nl-paper)",
-            color: "var(--nl-paper-ink)",
-            border: "1px solid var(--nl-paper-rule)",
-          }}
+          ref={wiperStageRef}
+          className="nl-wiper-stage rounded-[8px] p-5 space-y-3 select-none"
+          style={
+            {
+              "--nl-wipe": "50%",
+              backgroundColor: "var(--nl-paper)",
+              color: "var(--nl-paper-ink)",
+              border: "1px solid var(--nl-paper-rule)",
+            } as React.CSSProperties
+          }
+          onPointerMove={handleWiperPointerMove}
+          onPointerLeave={handleWiperPointerLeave}
         >
           <div className="flex items-center justify-between text-[11px] nl-mono" style={{ color: "var(--nl-paper-sub)" }}>
-            <span>6 pt 配料表 · 印前模拟</span>
-            <span style={{ color: misreg ? "#963E2B" : "#376453", fontWeight: 700 }}>
-              {misreg ? "四色混印 · 轻微错位就发虚糊字" : "纯黑单色印 · 6pt 小字依然锐利"}
-            </span>
+            <span style={{ color: "#963E2B", fontWeight: 600 }}>← 四色黑 0.15mm 错位</span>
+            <span style={{ color: "#376453", fontWeight: 600 }}>食标尺 K100 纯黑单印 →</span>
           </div>
 
-          <div className={`transition-[filter,opacity] duration-200 ease-out ${misreg ? "nl-k100-misreg-ghost" : ""}`}>
-            <div className="text-[15px] font-bold tracking-tight">
-              配料表：小麦粉、稀奶油、白砂糖、食用植物油、全脂乳粉、碳酸氢钠。
+          {/* Stacked identical proof copy clipped dynamically by optical blade (zero layout shift) */}
+          <div className="nl-wiper-compare">
+            {/* Right / crisp K100 single-black base */}
+            <div className="nl-wiper-layer nl-wiper-crisp">
+              <div className="text-[15px] font-bold tracking-tight">
+                配料表：小麦粉、稀奶油、白砂糖、食用植物油、全脂乳粉、碳酸氢钠。
+              </div>
+              <p className="text-[12px] mt-1.5 leading-relaxed">
+                致敏物质：含有<strong>含麸质的谷物及其制品、乳及乳制品</strong>。保质期 9 个月。
+              </p>
             </div>
-            <p className="text-[12px] mt-1.5 leading-relaxed">
-              致敏物质：含有<strong>含麸质的谷物及其制品、乳及乳制品</strong>。保质期 9 个月。
-            </p>
+
+            {/* Left / CMYK misregistration overlay clipped to [0, --nl-wipe] */}
+            <div className="nl-wiper-layer nl-wiper-ghost nl-k100-misreg-ghost" aria-hidden="true">
+              <div className="text-[15px] font-bold tracking-tight">
+                配料表：小麦粉、稀奶油、白砂糖、食用植物油、全脂乳粉、碳酸氢钠。
+              </div>
+              <p className="text-[12px] mt-1.5 leading-relaxed">
+                致敏物质：含有<strong>含麸质的谷物及其制品、乳及乳制品</strong>。保质期 9 个月。
+              </p>
+            </div>
+
+            {/* Vertical optical calibration blade */}
+            <div className="nl-wiper-blade" aria-hidden="true">
+              <span className="nl-wiper-knob" />
+            </div>
           </div>
 
           <div className="pt-2 border-t flex items-center justify-between text-[11px] nl-mono" style={{ borderColor: "var(--nl-paper-rule)", color: "var(--nl-paper-sub)" }}>
             <span className="inline-flex items-center gap-1.5">
               <Ruler className="w-3.5 h-3.5" />
-              <span>凹版 / 柔印 0.15 mm 套印公差</span>
+              <span>凹版 / 柔印 0.15 mm 套印公差 · 移入光标可手动刮扫</span>
             </span>
-            <span>{misreg ? "建议改为纯黑单色印" : "✓ 印前安全"}</span>
+            <span style={{ color: wipeMode === "misreg" ? "#963E2B" : "#376453", fontWeight: 600 }}>
+              {wipeMode === "misreg" ? "四色套印易发虚" : "K100 锐利防重影"}
+            </span>
           </div>
         </div>
       </div>
@@ -905,12 +1002,12 @@ export const PrepressPlateLab: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 nl-mono text-[11.5px]" style={{ color: "var(--nl-accent)" }}>
             <Layers className="w-4 h-4" />
-            <span>印前四层分色透视</span>
+            <span>印前四层分色透视 · 随滚动拆解</span>
           </div>
           <button
             type="button"
             onClick={() => setExploded((v) => !v)}
-            className="px-3 py-1.5 rounded-[5px] text-[11.5px] font-medium cursor-pointer nl-press"
+            className="px-3 py-1.5 rounded-[5px] text-[11.5px] font-medium cursor-pointer nl-press whitespace-nowrap"
             style={{
               border: "1px solid var(--nl-line)",
               backgroundColor: exploded ? "var(--nl-button)" : "transparent",
@@ -931,7 +1028,7 @@ export const PrepressPlateLab: React.FC = () => {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleChannel(l.key)}
-                className="nl-mono text-[10.5px] px-2.5 py-1 rounded-[4px] cursor-pointer transition-opacity"
+                className="nl-mono text-[10.5px] px-2.5 py-1 rounded-[4px] cursor-pointer transition-opacity whitespace-nowrap"
                 style={{
                   border: `1px solid ${on ? l.accent : "var(--nl-line)"}`,
                   backgroundColor: on ? "var(--nl-well)" : "transparent",
@@ -939,14 +1036,18 @@ export const PrepressPlateLab: React.FC = () => {
                   opacity: on ? 1 : 0.45,
                 }}
               >
-                {on ? "● " : "○ "}
+                {on ? "✓ " : "○ "}
                 {l.key}
               </button>
             );
           })}
         </div>
 
-        <div ref={stackRef} className={`nl-layer-stage ${exploded ? "is-exploded" : ""}`}>
+        <div
+          ref={stackRef}
+          className={`nl-layer-stage ${exploded ? "is-exploded" : ""}`}
+          style={{ "--nl-plate-spread": exploded ? "1" : "0", "--nl-scroll-tilt": "0" } as React.CSSProperties}
+        >
           {PREPRESS_LAYERS.map((layer, idx) => {
             const on = activeChannels[layer.key];
             return (

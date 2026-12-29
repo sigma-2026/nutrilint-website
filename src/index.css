@@ -149,12 +149,72 @@ body {
   letter-spacing: 0.04em;
 }
 
-/* 3D Isometric FullLabel Layer Stack */
+/* Optical Wiper Comparator (CMYK 0.15mm Misregistration vs K100 Crisp Single-Black) */
+.nl-wiper-stage {
+  position: relative;
+  cursor: ew-resize;
+}
+
+.nl-wiper-compare {
+  position: relative;
+  display: grid;
+  padding: 10px 4px;
+}
+
+.nl-wiper-layer {
+  grid-area: 1 / 1;
+}
+
+.nl-wiper-ghost {
+  clip-path: inset(0 calc(100% - var(--nl-wipe, 50%)) 0 0);
+  will-change: clip-path;
+}
+
+.nl-wiper-blade {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: var(--nl-wipe, 50%);
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #963e2b 0%, #376453 100%);
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: 0 0 0 1px rgba(250, 250, 251, 0.8);
+}
+
+.nl-wiper-blade::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #376453;
+  border: 1.5px solid #fafafb;
+}
+
+.nl-wiper-knob {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #963e2b;
+  border: 1.5px solid #fafafb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* Scroll-Linked 3D Isometric 4-Plate Stack */
 .nl-layer-stage {
   display: grid;
   gap: 8px;
-  perspective: 900px;
-  padding: 8px 4px;
+  perspective: 960px;
+  padding: 12px 6px;
 }
 
 .nl-layer-card {
@@ -164,19 +224,46 @@ body {
   border-left-width: 3px;
   background-color: var(--nl-well);
   transition:
-    transform 420ms var(--nl-ease-emphasized),
-    box-shadow 420ms var(--nl-ease-emphasized),
-    border-color 220ms ease;
+    transform 180ms var(--nl-ease-standard),
+    box-shadow 260ms var(--nl-ease-emphasized),
+    border-color 200ms ease,
+    opacity 220ms ease;
+  transform: translate3d(0, calc((var(--layer-idx, 0) - 1.5) * -10px * (1 - var(--nl-plate-spread, 0))), 0);
 }
 
 .nl-layer-stage.is-exploded .nl-layer-card {
-  transform: rotateX(14deg) rotateY(-8deg) translateY(calc(var(--layer-idx, 0) * -2px));
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+  transform:
+    rotateX(calc(var(--nl-plate-spread, 1) * (15deg + var(--nl-scroll-tilt, 0) * 7deg)))
+    rotateY(calc(var(--nl-plate-spread, 1) * (-9deg + var(--nl-scroll-tilt, 0) * 4deg)))
+    translate3d(
+      calc(var(--nl-plate-spread, 1) * (var(--layer-idx, 0) - 1.5) * -3px),
+      calc(var(--nl-plate-spread, 1) * (var(--layer-idx, 0) - 1.5) * 4px),
+      0
+    );
+  box-shadow: 0 calc(4px + var(--nl-plate-spread, 1) * 10px) calc(10px + var(--nl-plate-spread, 1) * 16px) rgba(0, 0, 0, 0.14);
 }
 
 .nl-layer-stage.is-exploded .nl-layer-card:hover {
-  transform: rotateX(8deg) rotateY(-4deg) translateX(6px);
+  transform: rotateX(7deg) rotateY(-4deg) translate3d(6px, 0, 0);
   border-color: var(--nl-line);
+}
+
+/* Editorial Hairline Draw (1px section rule draws left-to-right on scroll) */
+.nl-hairline-draw {
+  width: 100%;
+  height: 1px;
+  background-color: var(--nl-faint);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 640ms var(--nl-ease-emphasized);
+}
+
+.nl-hairline-draw.is-strong {
+  background-color: var(--nl-line);
+}
+
+.nl-hairline-draw.is-visible {
+  transform: scaleX(1);
 }
 
 /* 2px Scroll Progress Hairline */
@@ -215,15 +302,6 @@ body {
   will-change: transform;
 }
 
-/* Scroll-Linked 3D Isometric FullLabel Layer Stack */
-.nl-layer-stage.is-exploded .nl-layer-card {
-  transform:
-    rotateX(calc(13deg + var(--nl-scroll-tilt, 0) * 6deg))
-    rotateY(calc(-7deg + var(--nl-scroll-tilt, 0) * 3deg))
-    translateY(calc(var(--layer-idx, 0) * -2px));
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
-}
-
 .nl-optical-loupe-lg {
   width: 172px;
   height: 172px;
@@ -239,6 +317,9 @@ body {
   pointer-events: none;
   will-change: transform, opacity;
   animation: nl-laser-sweep 4.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.nl-laser-beam.is-once {
+  animation: nl-laser-sweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .nl-laser-beam.is-fail {
   background: linear-gradient(180deg, transparent 0%, rgba(170, 62, 45, 0.14) 84%, rgba(170, 62, 45, 0.85) 100%);
@@ -280,17 +361,117 @@ body {
   }
 }
 
+/* Thin 1px ambient auto-tour progress bar */
+.nl-tour-bar {
+  width: 100%;
+  height: 2px;
+  background: color-mix(in srgb, var(--nl-line) 28%, transparent);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.nl-tour-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--nl-accent);
+  transform-origin: left center;
+  animation: nl-tour-progress var(--nl-tour-ms, 4000ms) linear both;
+}
+
+.nl-tour-bar-fill.is-ok {
+  background: var(--nl-ok);
+}
+
+@keyframes nl-tour-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hard-block stamp settle animation inside Desktop Workbench */
+.nl-stamp-pop {
+  animation: nl-stamp-settle 340ms var(--nl-ease-emphasized) both;
+}
+
+@keyframes nl-stamp-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Sleek minimal scrollbars for dark terminal & code blocks */
+.nl-term-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 200, 186, 0.28) transparent;
+}
+.nl-term-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.nl-term-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nl-term-scroll::-webkit-scrollbar-thumb {
+  background: rgba(155, 200, 186, 0.26);
+  border-radius: 999px;
+}
+.nl-term-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 200, 186, 0.45);
+}
+.nl-term-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.nl-subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--nl-muted) 35%, transparent) transparent;
+}
+.nl-subtle-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.nl-subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nl-subtle-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--nl-muted) 35%, transparent);
+  border-radius: 999px;
+}
+.nl-subtle-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nl-reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
+  .nl-hairline-draw {
+    transform: scaleX(1);
+    transition: none;
+  }
+  .nl-layer-card,
   .nl-layer-stage.is-exploded .nl-layer-card {
-    transform: none;
+    transform: none !important;
+    transition: none;
   }
   .nl-laser-beam,
-  .nl-bridge-beam {
-    animation: none;
+  .nl-bridge-beam,
+  .nl-tour-bar-fill,
+  .nl-stamp-pop {
+    animation: none !important;
   }
 }
