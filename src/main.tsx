@@ -23,7 +23,7 @@ if (!document.getElementById("nl-jsonld")) {
           "@type": "Offer",
           price: "0",
           priceCurrency: "CNY",
-          description: "免费预检体验 ¥0，V1.0 桌面离线买断版 ¥399 一次买断，企业多机版 ¥1,680/年起。",
+          description: "免费预检体验 ¥0，工作室 V1.0 离线买断版 ¥499 一次买断（单机永久离线），企业多席位 V1.0 买断版 ¥1,699。",
         },
       },
       {

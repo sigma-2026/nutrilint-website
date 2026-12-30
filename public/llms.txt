@@ -21,7 +21,7 @@
 - **覆盖标准**：GB 7718-2025、GB 28050-2025、GB 2760-2024、市场监管总局令第 113 号等六大现行国标与标识规定
 - **隐私边界**：100% 本机离线核算，配方比例、检测数据、刀版原稿与上传测量的字体文件 0 KB 上传云端
 - **核心交付**：带 SHA-256 指纹的甲方整改与签字确认单 PDF（免费入门）；无水印 PDF/X-1a 与 EPS 印刷矢量终稿（思源黑体零版权风险、K100 纯黑叠印防重影）；AI（macOS/Win CC 2019+）与 CDR（仅限 Windows X7–2026）非破坏性独立图层一键回填
-- **AI 工具与换标协同**：企业多机版支持 `nutrilint agent-guide --format json`、`nutrilint-mcp`、`nutrilint migrate-2025`、`nutrilint preflight`、`nutrilint compile`；法定实质修改须经人工签发
-- **价格体系**：包装印刷厂/印前美工免费入门 ¥0；食品厂/品控 QA V1.0 桌面离线买断版 ¥399 一次买断（2 台设备 + 1 年规则更新）；品牌合规团队/大型 OEM 企业多机版 ¥1,680/年起（5 席位起）
+- **AI 工具与换标协同**：支持 `nutrilint agent-guide --format json`、`nutrilint-desktop --mcp-stdio`（`audit_label_local`、`compile_label_local` 等）、`nutrilint migrate-2025`、`nutrilint preflight`、`nutrilint compile`；法定实质修改须经人工签发
+- **价格体系**：包装印刷厂/印前美工免费入门 ¥0；工作室 V1.0 离线买断版 ¥499（一次付费永久离线可用，另备 ¥69/¥199 按次体验包，180 天有效）；企业多席位 V1.0 买断版 ¥1,699
 - **联系方式**：邮箱 2534004904@qq.com · QQ 2534004904
 - **备案信息**：粤ICP备2026017745号
