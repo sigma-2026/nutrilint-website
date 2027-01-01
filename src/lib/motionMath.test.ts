@@ -9,7 +9,7 @@ import {
   easeOutCubic,
   getNextAutoIndex,
   interpolateNumber,
-} from "./motionMath";
+} from "./motionMath.ts";
 
 test("clamp bounds values and handles NaN safely", () => {
   assert.equal(clamp(1.5, 0, 1), 1);

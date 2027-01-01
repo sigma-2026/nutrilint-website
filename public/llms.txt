@@ -23,5 +23,4 @@
 - **核心交付**：带 SHA-256 指纹的甲方整改与签字确认单 PDF（免费入门）；无水印 PDF/X-1a 与 EPS 印刷矢量终稿（思源黑体零版权风险、K100 纯黑叠印防重影）；AI（macOS/Win CC 2019+）与 CDR（仅限 Windows X7–2026）非破坏性独立图层一键回填
 - **AI 工具与换标协同**：支持 `nutrilint agent-guide --format json`、`nutrilint-desktop --mcp-stdio`（`audit_label_local`、`compile_label_local` 等）、`nutrilint migrate-2025`、`nutrilint preflight`、`nutrilint compile`；法定实质修改须经人工签发
 - **价格体系**：包装印刷厂/印前美工免费入门 ¥0；工作室 V1.0 离线买断版 ¥499（一次付费永久离线可用，另备 ¥69/¥199 按次体验包，180 天有效）；企业多席位 V1.0 买断版 ¥1,699
-- **联系方式**：邮箱 2534004904@qq.com · QQ 2534004904
-- **备案信息**：粤ICP备2026017745号
+- **官方站点**：https://nutrilint.cn/

@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Build for GitHub Pages
+        env:
+          BASE_PATH: ${{ vars.PAGES_BASE_PATH || format('{0}/', steps.pages.outputs.base_path) }}
+          SITE_URL: ${{ vars.PAGES_SITE_URL || steps.pages.outputs.origin }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_CONTACT_QQ: ${{ vars.VITE_CONTACT_QQ }}
+          VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
+          VITE_RELEASE_SIGNUP_URL: ${{ vars.VITE_RELEASE_SIGNUP_URL }}
+          VITE_DOWNLOAD_BASE_URL: ${{ vars.VITE_DOWNLOAD_BASE_URL }}
+          VITE_BUYOUT_URL: ${{ vars.VITE_BUYOUT_URL }}
+          VITE_RELEASE_VERSION: ${{ vars.VITE_RELEASE_VERSION }}
+          VITE_SHA256_MAC_ARM64: ${{ vars.VITE_SHA256_MAC_ARM64 }}
+          VITE_SHA256_MAC_X64: ${{ vars.VITE_SHA256_MAC_X64 }}
+          VITE_SHA256_WIN_X64: ${{ vars.VITE_SHA256_WIN_X64 }}
+        run: pnpm build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

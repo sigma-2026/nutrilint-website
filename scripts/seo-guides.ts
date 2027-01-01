@@ -271,14 +271,33 @@ footer a{color:var(--muted)}footer a:hover{color:var(--text)}
 `.trim();
 }
 
-function renderFooter(icpRecord: string): string {
+export interface GuideRenderOptions {
+  siteUrl: string;
+  basePath: string;
+  icpRecord: string;
+  contactEmail?: string;
+  contactQq?: string;
+}
+
+function joinBase(basePath: string, path: string): string {
+  const b = basePath.endsWith("/") ? basePath : `${basePath}/`;
+  return `${b}${path.replace(/^\/+/, "")}`;
+}
+
+function renderFooter(opts: GuideRenderOptions): string {
+  const { basePath, icpRecord, contactEmail, contactQq } = opts;
+  const emailHtml = contactEmail
+    ? `<a href="mailto:${escHtml(contactEmail)}">${escHtml(contactEmail)}</a>`
+    : "";
+  const qqHtml = contactQq ? `<span>QQ ${escHtml(contactQq)}</span>` : "";
   const icpHtml = icpRecord
     ? `<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">${escHtml(icpRecord)}</a>`
     : "";
-  return `<footer><span>食标尺 NutriLint · 离线桌面软件</span><a href="/">官网首页</a><a href="/guides/">合规指南</a><a href="/#toolbox">免费工具</a><a href="/#buyout">¥399 买断</a><a href="mailto:2534004904@qq.com">2534004904@qq.com</a><span>QQ 2534004904</span><a href="/llms.txt">llms.txt</a>${icpHtml}</footer>`;
+  return `<footer><span>食标尺 NutriLint · 离线桌面软件</span><a href="${escHtml(basePath)}">官网首页</a><a href="${escHtml(joinBase(basePath, "guides/"))}">合规指南</a><a href="${escHtml(joinBase(basePath, "#toolbox"))}">免费工具</a><a href="${escHtml(joinBase(basePath, "#buyout"))}">离线买断</a>${emailHtml}${qqHtml}<a href="${escHtml(joinBase(basePath, "llms.txt"))}">llms.txt</a>${icpHtml}</footer>`;
 }
 
-export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: string): string {
+export function renderGuideHtml(guide: GuidePage, opts: GuideRenderOptions): string {
+  const { siteUrl, basePath } = opts;
   const url = `${siteUrl}/guides/${guide.slug}/`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -323,7 +342,7 @@ export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: st
 <title>${escHtml(guide.metaTitle)}</title>
 <meta name="description" content="${escHtml(guide.description)}" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="icon" type="image/svg+xml" href="${escHtml(joinBase(basePath, "icon.svg"))}" />
 <link rel="canonical" href="${escHtml(url)}" />
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="${escHtml(siteUrl)}/llms.txt" />
 <meta property="og:type" content="article" />
@@ -343,15 +362,15 @@ export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: st
 <body>
 <div class="wrap">
 <header>
-  <a class="brand" href="/">食标尺 NutriLint</a>
+  <a class="brand" href="${escHtml(basePath)}">食标尺 NutriLint</a>
   <nav aria-label="主导航">
-    <a href="/">首页</a>
-    <a href="/guides/">合规指南</a>
-    <a href="/#toolbox">免费工具</a>
-    <a href="/#buyout">价格</a>
+    <a href="${escHtml(basePath)}">首页</a>
+    <a href="${escHtml(joinBase(basePath, "guides/"))}">合规指南</a>
+    <a href="${escHtml(joinBase(basePath, "#toolbox"))}">免费工具</a>
+    <a href="${escHtml(joinBase(basePath, "#buyout"))}">价格</a>
   </nav>
 </header>
-<div class="crumb"><a href="/">首页</a> / <a href="/guides/">合规指南</a> / ${escHtml(guide.badge)}</div>
+<div class="crumb"><a href="${escHtml(basePath)}">首页</a> / <a href="${escHtml(joinBase(basePath, "guides/"))}">合规指南</a> / ${escHtml(guide.badge)}</div>
 <main>
   <article>
     <span class="badge">${escHtml(guide.badge)}</span>
@@ -372,7 +391,7 @@ export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: st
       .join("")}
     ${
       guide.sampleLink
-        ? `<div class="card"><strong>可核验样单</strong>：<a href="${escHtml(guide.sampleLink.href)}" target="_blank" rel="noopener noreferrer">${escHtml(guide.sampleLink.label)} ↗</a></div>`
+        ? `<div class="card"><strong>可核验样单</strong>：<a href="${escHtml(joinBase(basePath, guide.sampleLink.href))}" target="_blank" rel="noopener noreferrer">${escHtml(guide.sampleLink.label)} ↗</a></div>`
         : ""
     }
     <section>
@@ -380,8 +399,8 @@ export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: st
       ${guide.faqs.map((f) => `<p class="faq-q">${escHtml(f.q)}</p><p class="faq-a">${escHtml(f.a)}</p>`).join("")}
     </section>
     <div class="cta">
-      <a class="btn" href="/#toolbox">免费试算字高与快筛配料</a>
-      <a class="btn ghost" href="/#buyout">了解 ¥399 离线买断版</a>
+      <a class="btn" href="${escHtml(joinBase(basePath, "#toolbox"))}">免费试算字高与快筛配料</a>
+      <a class="btn ghost" href="${escHtml(joinBase(basePath, "#buyout"))}">了解 V1.0 离线买断版</a>
     </div>
   </article>
   <section style="margin-top:44px">
@@ -389,20 +408,21 @@ export function renderGuideHtml(guide: GuidePage, siteUrl: string, icpRecord: st
     <div class="grid">
       ${related
         .map(
-          (g) => `<a class="guide-card" href="/guides/${g.slug}/"><span class="badge">${escHtml(g.badge)}</span><h3>${escHtml(g.title)}</h3><p>${escHtml(g.description)}</p></a>`
+          (g) => `<a class="guide-card" href="${escHtml(joinBase(basePath, `guides/${g.slug}/`))}"><span class="badge">${escHtml(g.badge)}</span><h3>${escHtml(g.title)}</h3><p>${escHtml(g.description)}</p></a>`
         )
         .join("")}
     </div>
   </section>
 </main>
-${renderFooter(icpRecord)}
+${renderFooter(opts)}
 </div>
 </body>
 </html>
 `;
 }
 
-export function renderGuidesIndexHtml(siteUrl: string, icpRecord: string): string {
+export function renderGuidesIndexHtml(opts: GuideRenderOptions): string {
+  const { siteUrl, basePath } = opts;
   const url = `${siteUrl}/guides/`;
   const title = "食品标签合规与印前指南 — GB 7718-2025 / 市监令 113 号 / 实印字高 | 食标尺 NutriLint";
   const desc =
@@ -440,7 +460,7 @@ export function renderGuidesIndexHtml(siteUrl: string, icpRecord: string): strin
 <title>${escHtml(title)}</title>
 <meta name="description" content="${escHtml(desc)}" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="icon" type="image/svg+xml" href="${escHtml(joinBase(basePath, "icon.svg"))}" />
 <link rel="canonical" href="${escHtml(url)}" />
 <link rel="alternate" type="text/plain" title="LLMs.txt" href="${escHtml(siteUrl)}/llms.txt" />
 <meta property="og:type" content="website" />
@@ -456,34 +476,34 @@ export function renderGuidesIndexHtml(siteUrl: string, icpRecord: string): strin
 <body>
 <div class="wrap">
 <header>
-  <a class="brand" href="/">食标尺 NutriLint</a>
+  <a class="brand" href="${escHtml(basePath)}">食标尺 NutriLint</a>
   <nav aria-label="主导航">
-    <a href="/">首页</a>
-    <a href="/guides/">合规指南</a>
-    <a href="/#toolbox">免费工具</a>
-    <a href="/#buyout">价格</a>
+    <a href="${escHtml(basePath)}">首页</a>
+    <a href="${escHtml(joinBase(basePath, "guides/"))}">合规指南</a>
+    <a href="${escHtml(joinBase(basePath, "#toolbox"))}">免费工具</a>
+    <a href="${escHtml(joinBase(basePath, "#buyout"))}">价格</a>
   </nav>
 </header>
-<div class="crumb"><a href="/">首页</a> / 合规指南</div>
+<div class="crumb"><a href="${escHtml(basePath)}">首页</a> / 合规指南</div>
 <main>
   <span class="badge">专题知识库</span>
   <h1>食品标签合规与印前指南</h1>
   <p class="lead">面向食品厂法规/品控、包装印刷厂与平面设计师的新国标核查要点与印前实测指南，全部内容离线可用、直击高频阻断项。</p>
   <div class="grid">
     ${GUIDE_PAGES.map(
-      (g) => `<a class="guide-card" href="/guides/${g.slug}/"><span class="badge">${escHtml(g.badge)}</span><h3>${escHtml(g.title)}</h3><p>${escHtml(g.description)}</p></a>`
+      (g) => `<a class="guide-card" href="${escHtml(joinBase(basePath, `guides/${g.slug}/`))}"><span class="badge">${escHtml(g.badge)}</span><h3>${escHtml(g.title)}</h3><p>${escHtml(g.description)}</p></a>`
     ).join("")}
   </div>
   <div class="card" style="margin-top:32px">
     <h2>可直接下载核验的真实样单 PDF</h2>
     <ul>
-      <li><a href="/samples/snack-zero-add-audit.pdf" target="_blank" rel="noopener noreferrer">网红曲奇「零添加」与八大致敏原整改单 (PDF) ↗</a></li>
-      <li><a href="/samples/oem-nuts-order113-audit.pdf" target="_blank" rel="noopener noreferrer">代工坚果「市监令 113 号」委托标示整改单 (PDF) ↗</a></li>
-      <li><a href="/samples/small-pack-compliant-signoff.pdf" target="_blank" rel="noopener noreferrer">小包装 2.0mm 实印字高补偿达标 · 客户签字确认单 (PDF) ↗</a></li>
+      <li><a href="${escHtml(joinBase(basePath, "samples/snack-zero-add-audit.pdf"))}" target="_blank" rel="noopener noreferrer">网红曲奇「零添加」与八大致敏原整改单 (PDF) ↗</a></li>
+      <li><a href="${escHtml(joinBase(basePath, "samples/oem-nuts-order113-audit.pdf"))}" target="_blank" rel="noopener noreferrer">代工坚果「市监令 113 号」委托标示整改单 (PDF) ↗</a></li>
+      <li><a href="${escHtml(joinBase(basePath, "samples/small-pack-compliant-signoff.pdf"))}" target="_blank" rel="noopener noreferrer">小包装 2.0mm 实印字高补偿达标 · 客户签字确认单 (PDF) ↗</a></li>
     </ul>
   </div>
 </main>
-${renderFooter(icpRecord)}
+${renderFooter(opts)}
 </div>
 </body>
 </html>

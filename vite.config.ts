@@ -2,28 +2,41 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { GUIDE_PAGES, renderGuideHtml, renderGuidesIndexHtml } from "./scripts/seo-guides";
 
-function nutrilintSeoPlugin(): Plugin {
+function normalizeBasePath(raw: string | undefined): string {
+  const trimmed = (raw ?? "/").trim();
+  if (!trimmed || trimmed === "/") return "/";
+  const withLeading = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith("/") ? withLeading : `${withLeading}/`;
+}
+
+function nutrilintSeoPlugin(basePath: string): Plugin {
   const siteUrl = (process.env.SITE_URL || "https://nutrilint.cn").trim().replace(/\/+$/, "");
-  const icpRecord = (process.env.VITE_ICP_RECORD || "粤ICP备2026017745号").trim();
+  const icpRecord = (process.env.VITE_ICP_RECORD || "").trim();
+  const contactEmail = (process.env.VITE_CONTACT_EMAIL || "").trim();
+  const contactQq = (process.env.VITE_CONTACT_QQ || "").trim();
   const description =
     "面向食品厂、印前与包装设计的离线标签审核软件。依据 GB 7718-2025、GB 28050-2025、GB 2760-2024 与市监令 113 号核对配料与标识，反算实际印出字高，导出整改签字单及 PDF/X-1a、EPS 矢量稿。";
+
+  const organizationNode: Record<string, unknown> = {
+    "@type": "Organization",
+    name: "食标尺 NutriLint",
+    url: `${siteUrl}/`,
+    logo: `${siteUrl}/icon.svg`,
+  };
+  if (contactEmail) {
+    organizationNode.email = contactEmail;
+    organizationNode.contactPoint = {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: contactEmail,
+      availableLanguage: "zh-CN",
+    };
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        name: "食标尺 NutriLint",
-        url: `${siteUrl}/`,
-        logo: `${siteUrl}/icon.svg`,
-        email: "2534004904@qq.com",
-        contactPoint: {
-          "@type": "ContactPoint",
-          contactType: "customer support",
-          email: "2534004904@qq.com",
-          availableLanguage: "zh-CN",
-        },
-      },
+      organizationNode,
       {
         "@type": "WebSite",
         name: "食标尺 NutriLint",
@@ -44,16 +57,16 @@ function nutrilintSeoPlugin(): Plugin {
           "实心字高反算（拆穿 3.0mm 标称缩水至 2.18mm 陷阱），含 +3% 印前冗余，支持浏览器本地上传 .ttf/.otf/.woff 字体实测",
           "直出印刷厂可用矢量终稿（PDF/X-1a / EPS），纯黑 K100 叠印防重影、思源黑体零版权风险",
           "非破坏性独立图层回填 Adobe Illustrator（macOS/Win CC 2019+）与 CorelDRAW（仅限 Windows X7–2026）",
-          "企业多机版支持接入 WorkBuddy / Codex / Claude / Cursor（nutrilint-mcp / CLI）与 2025→2027 批量换标矩阵",
+          "企业多席位买断版支持接入 WorkBuddy / Codex / Claude / Cursor（nutrilint-mcp / CLI）与 2025→2027 批量换标矩阵",
         ],
         offers: {
           "@type": "AggregateOffer",
           lowPrice: "0",
-          highPrice: "1680",
+          highPrice: "1699",
           priceCurrency: "CNY",
           offerCount: 3,
           description:
-            "包装印刷厂/印前美工免费入门 ¥0；食品厂/品控 QA V1.0 桌面离线买断版 ¥399 一次买断（含 2 台设备与 1 年国标更新）；品牌合规团队/大型 OEM 企业多机版 ¥1,680/年起（5 席位起）。",
+            "包装印刷厂/印前美工免费入门 ¥0；工作室/印厂/食品厂 V1.0 离线买断版 ¥499 一次买断；品牌合规/大型 OEM 企业多席位 V1.0 买断版 ¥1,699。",
         },
       },
       {
@@ -104,7 +117,7 @@ function nutrilintSeoPlugin(): Plugin {
             name: "能装几台电脑？企业可以走对公和开票吗？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "个人买断版（¥399）支持绑定 2 台本人设备，兼容 macOS 13+ 与 Windows 10/11。企业多机版支持对公转账、签订合同与开具增值税专用发票。",
+              text: "工作室 V1.0 离线买断版（¥499）为单机永久离线授权，兼容 macOS 13+ 与 Windows 10/11。企业多席位买断版支持对公转账、签订合同与开具增值税专用发票。",
             },
           },
         ],
@@ -124,13 +137,28 @@ function nutrilintSeoPlugin(): Plugin {
       rootDir = config.root;
     },
     transformIndexHtml(html) {
-      let nextHtml = html;
+      let nextHtml = html
+        .replaceAll('href="/icon.svg"', `href="${basePath}icon.svg"`)
+        .replaceAll(
+          'href="/fonts/noto-serif-sc-bold.woff2"',
+          `href="${basePath}fonts/noto-serif-sc-bold.woff2"`
+        );
       if (siteUrl) {
         nextHtml = nextHtml
           .replaceAll('content="/og-card.png"', `content="${siteUrl}/og-card.png"`)
           .replaceAll('href="/llms.txt"', `href="${siteUrl}/llms.txt"`);
+      } else {
+        nextHtml = nextHtml
+          .replaceAll('content="/og-card.png"', `content="${basePath}og-card.png"`)
+          .replaceAll('href="/llms.txt"', `href="${basePath}llms.txt"`);
       }
       const tags: HtmlTagDescriptor[] = [
+        {
+          tag: "style",
+          attrs: { id: "nl-font-face" },
+          children: `@font-face{font-family:"Noto Serif SC";src:url("${basePath}fonts/noto-serif-sc-bold.woff2") format("woff2");font-weight:500 700;font-style:normal;font-display:swap;}`,
+          injectTo: "head",
+        },
         {
           tag: "script",
           attrs: { id: "nl-jsonld", type: "application/ld+json" },
@@ -156,6 +184,7 @@ function nutrilintSeoPlugin(): Plugin {
       if (!fs.existsSync(htmlPath)) return;
       const server = await createServer({
         root: rootDir,
+        base: basePath,
         configFile: false,
         plugins: [react()],
         server: { middlewareMode: true },
@@ -174,12 +203,22 @@ function nutrilintSeoPlugin(): Plugin {
           "utf8"
         );
 
+        // Ensure GitHub Pages serves underscore/dot assets cleanly without Jekyll processing
+        fs.writeFileSync(path.resolve(outRoot, ".nojekyll"), "", "utf8");
+
         // Emit static prerendered SEO/GEO topic guide pages
+        const guideRenderOpts = {
+          siteUrl,
+          basePath,
+          icpRecord,
+          contactEmail,
+          contactQq,
+        };
         const guidesDir = path.resolve(outRoot, "guides");
         fs.mkdirSync(guidesDir, { recursive: true });
         fs.writeFileSync(
           path.resolve(guidesDir, "index.html"),
-          renderGuidesIndexHtml(siteUrl, icpRecord),
+          renderGuidesIndexHtml(guideRenderOpts),
           "utf8"
         );
         for (const guide of GUIDE_PAGES) {
@@ -187,7 +226,7 @@ function nutrilintSeoPlugin(): Plugin {
           fs.mkdirSync(dir, { recursive: true });
           fs.writeFileSync(
             path.resolve(dir, "index.html"),
-            renderGuideHtml(guide, siteUrl, icpRecord),
+            renderGuideHtml(guide, guideRenderOpts),
             "utf8"
           );
         }
@@ -238,8 +277,11 @@ function nutrilintSeoPlugin(): Plugin {
   };
 }
 
+const basePath = normalizeBasePath(process.env.BASE_PATH);
+
 export default defineConfig({
-  plugins: [react(), nutrilintSeoPlugin()],
+  base: basePath,
+  plugins: [react(), nutrilintSeoPlugin(basePath)],
   build: {
     target: "es2022",
   },

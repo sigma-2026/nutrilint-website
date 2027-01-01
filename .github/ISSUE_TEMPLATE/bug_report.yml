@@ -1,0 +1,25 @@
+name: Bug Report
+description: 反馈页面显示异常、交互问题、链接失效或法规指南勘误
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰描述你遇到的问题。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 看到 ...
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器与设备环境
+      placeholder: "例如：macOS 15 · Chrome 131 · 浅色主题 · 1440px"

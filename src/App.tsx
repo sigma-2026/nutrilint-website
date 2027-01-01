@@ -1,6 +1,7 @@
 import { IngredientProof, FlavorPress } from "./components/LabelEditions";
+import { withBase } from "./lib/assetPath";
 import { icpRecord } from "./lib/icpRecord";
-import { CONTACT_INFO } from "./lib/contactInfo";
+import { CONTACT_INFO, HAS_DIRECT_CONTACT } from "./lib/contactInfo";
 import { PrintWalkthrough } from "./components/PrintWalkthrough";
 import { SampleReportsSection } from "./components/SampleReportsSection";
 import {PressStudio} from "./components/PressStudio.tsx";
@@ -1225,38 +1226,52 @@ export function HomePage() {
               <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-[13px]" style={{ color: "var(--nl-second)" }}>
                 <span style={{ color: "var(--nl-muted)" }}>买断咨询 · 对公采购 · 使用反馈</span>
                 <div className="flex flex-wrap items-center gap-5">
-                  <button
-                    type="button"
-                    onClick={() => copyContact("qq", CONTACT_INFO.qq)}
-                    className="inline-flex items-center gap-1.5 nl-mono cursor-pointer hover:opacity-75 transition-opacity"
-                    style={{ color: "var(--nl-text)" }}
-                    aria-label="复制 QQ 号"
-                  >
-                    <span>QQ {CONTACT_INFO.qq}</span>
-                    {copiedContact === "qq" ? (
-                      <Check className="w-3.5 h-3.5" style={{ color: "var(--nl-ok)" }} />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" style={{ color: "var(--nl-muted)" }} />
-                    )}
-                  </button>
-                  <div className="inline-flex items-center gap-2">
-                    <a
-                      href={`mailto:${CONTACT_INFO.email}`}
-                      className="nl-mono underline underline-offset-4 hover:opacity-75 transition-opacity"
-                      style={{ color: "var(--nl-text)" }}
-                    >
-                      {CONTACT_INFO.email}
-                    </a>
+                  {CONTACT_INFO.qq && (
                     <button
                       type="button"
-                      onClick={() => copyContact("email", CONTACT_INFO.email)}
-                      className="cursor-pointer hover:opacity-75 transition-opacity"
-                      style={{ color: copiedContact === "email" ? "var(--nl-ok)" : "var(--nl-muted)" }}
-                      aria-label="复制邮箱"
+                      onClick={() => copyContact("qq", CONTACT_INFO.qq)}
+                      className="inline-flex items-center gap-1.5 nl-mono cursor-pointer hover:opacity-75 transition-opacity"
+                      style={{ color: "var(--nl-text)" }}
+                      aria-label="复制 QQ 号"
                     >
-                      {copiedContact === "email" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>QQ {CONTACT_INFO.qq}</span>
+                      {copiedContact === "qq" ? (
+                        <Check className="w-3.5 h-3.5" style={{ color: "var(--nl-ok)" }} />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" style={{ color: "var(--nl-muted)" }} />
+                      )}
                     </button>
-                  </div>
+                  )}
+                  {CONTACT_INFO.email && (
+                    <div className="inline-flex items-center gap-2">
+                      <a
+                        href={`mailto:${CONTACT_INFO.email}`}
+                        className="nl-mono underline underline-offset-4 hover:opacity-75 transition-opacity"
+                        style={{ color: "var(--nl-text)" }}
+                      >
+                        {CONTACT_INFO.email}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => copyContact("email", CONTACT_INFO.email)}
+                        className="cursor-pointer hover:opacity-75 transition-opacity"
+                        style={{ color: copiedContact === "email" ? "var(--nl-ok)" : "var(--nl-muted)" }}
+                        aria-label="复制邮箱"
+                      >
+                        {copiedContact === "email" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  )}
+                  {!HAS_DIRECT_CONTACT && (
+                    <button
+                      type="button"
+                      onClick={() => setContactOpen(true)}
+                      className="underline underline-offset-4 cursor-pointer hover:opacity-75 transition-opacity"
+                      style={{ color: "var(--nl-text)" }}
+                    >
+                      查看联系与反馈方式
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -1402,7 +1417,7 @@ export function HomePage() {
       </main>
 
       {view !== "home" && <nav className="nl-studio-bottom" aria-label="更多资料"><a href="#">返回首页</a><a href="#case">字高实测</a><a href="#toolbox">免费工具</a><a href="#buyout">桌面买断</a></nav>}
-      <footer className="nl-studio-bottom"><span>食标尺 NutriLint</span><a href="/guides/">合规指南</a><a href="#toolbox">免费工具</a><a href="#buyout">价格</a><a href="#faq">常见问题</a><button type="button" onClick={()=>setContactOpen(true)}>联系我们</button><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
+      <footer className="nl-studio-bottom"><span>食标尺 NutriLint</span><a href={withBase("guides/")}>合规指南</a><a href="#toolbox">免费工具</a><a href="#buyout">价格</a><a href="#faq">常见问题</a><button type="button" onClick={()=>setContactOpen(true)}>联系我们</button><button type="button" onClick={()=>setPrivacyOpen(true)}>隐私说明</button>{icpRecord && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icpRecord}</a>}</footer>
       <NutriLintContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
       <NutriLintDownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
       <NutriLintPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />

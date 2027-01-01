@@ -1,6 +1,7 @@
 import React from "react";
 import { Download, ExternalLink } from "lucide-react";
 import { WEBSITE_SAMPLE_REPORTS } from "../data/samplesManifest";
+import { withBase } from "../lib/assetPath";
 import { EditorialHairline } from "./MotionPrimitives";
 import { RevealBlock } from "./NutriLintShowcase";
 
@@ -129,7 +130,7 @@ export const SampleReportsSection: React.FC<{
                   >
                     <div className="flex items-center gap-5">
                       <a
-                        href={sample.href}
+                        href={withBase(sample.href)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 font-medium underline underline-offset-4 hover:opacity-75 transition-opacity"
@@ -139,7 +140,7 @@ export const SampleReportsSection: React.FC<{
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                       <a
-                        href={sample.href}
+                        href={withBase(sample.href)}
                         download={sample.filename}
                         className="inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity"
                         style={{ color: "var(--nl-second)" }}
@@ -167,7 +168,7 @@ export const SampleReportsSection: React.FC<{
               </a>
             </p>
             <a
-              href="/downloads/gb7718-2025-label-prepress-checklist.md"
+              href={withBase("downloads/gb7718-2025-label-prepress-checklist.md")}
               download="GB7718-2025_GB28050-2025_预包装食品标签换版与印前避坑核对清单.md"
               className="inline-flex items-center gap-1.5 underline underline-offset-4 hover:opacity-75 transition-opacity"
               style={{ color: "var(--nl-text)" }}

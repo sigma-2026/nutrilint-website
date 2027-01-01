@@ -1,16 +1,25 @@
-# 发布入口与腾讯云 EdgeOne Pages 部署说明
+# 部署与发布入口指南（GitHub Pages & EdgeOne Pages）
 
-## 桌面安装包发布状态
+本项目为纯静态预渲染站点，同时支持 **GitHub Pages**（零配置一键上线）与 **腾讯云 EdgeOne Pages**（国内加速与自定义域名）。
 
-桌面安装包未发布时，官网默认提供网页示例和发布状态，不收集联系方式。如已有可用的订阅表单，可在构建时提供 `VITE_RELEASE_SIGNUP_URL`（HTTPS），页面将显示「订阅首发通知」，由该表单负责实际登记。
+## 方式一：GitHub Pages（推荐用于开源预览与 Fork）
 
-## 腾讯云 EdgeOne Pages 上线清单
+仓库已内置 `.github/workflows/deploy-pages.yml`，并完整适配项目子路径（`/nutrilint-website/`）：
 
-项目已配置好 `edgeone.json` 与 `.github/workflows/deploy-edgeone.yml`，后续在控制台完成以下 3 步即可自动上线：
+1. 打开仓库 `Settings → Pages`，将 **Source** 设置为 **GitHub Actions**。
+2. 推送至 `main` 分支或在 Actions 中手动触发 **Deploy to GitHub Pages**。
+3. 工作流会自动读取 Pages 的 `base_path` 与 `origin`，完成类型检查、单测、预渲染构建并发布（自动写入 `.nojekyll`）。
+4. 如需为 GitHub Pages 绑定自定义域名，可在 `Settings → Secrets and variables → Actions → Variables` 设置 `PAGES_BASE_PATH=/` 与 `PAGES_SITE_URL=https://你的域名`。
 
-1. **配置 GitHub Secret**：在仓库 `Settings → Secrets and variables → Actions → Secrets` 添加 `EDGEONE_API_TOKEN`（来自腾讯云中国站 EdgeOne 控制台 API Token）。
-2. **按需配置 GitHub Variables**（`Settings → Secrets and variables → Actions → Variables`，均为可选）：
-   - `SITE_URL`：默认 `https://nutrilint.cn`
-   - `VITE_ICP_RECORD`：填写已获批的 ICP 备案号后，页脚会自动展示并链接至 `https://beian.miit.gov.cn/`
-   - `VITE_RELEASE_SIGNUP_URL`：首发预约表单链接（HTTPS）
-3. **触发部署并绑定域名**：推送 `main` 或在 Actions 手动触发 `Deploy NutriLint Website to EdgeOne Pages`；随后在 EdgeOne 控制台为项目 `nutrilint-website` 绑定自定义域名、配置 CNAME 解析并开启 HTTPS 证书。
+## 方式二：腾讯云 EdgeOne Pages（主域名生产部署）
+
+项目已配置 `edgeone.json` 与 `.github/workflows/deploy-edgeone.yml`：
+
+1. **配置 GitHub Secret**：在 `Settings → Secrets and variables → Actions → Secrets` 添加 `EDGEONE_API_TOKEN`。
+2. **开启自动部署与按需配置 Variables**（`Settings → Secrets and variables → Actions → Variables`）：
+   - `ENABLE_EDGEONE_DEPLOY`：设为 `true` 后，推送 `main` 会自动触发 EdgeOne 部署（Fork 仓库默认跳过，不会报错）
+   - `SITE_URL`：生产域名（默认 `https://nutrilint.cn`）
+   - `VITE_CONTACT_EMAIL` / `VITE_CONTACT_QQ`：页面展示的公开联系邮箱与 QQ
+   - `VITE_ICP_RECORD`：已获批的 ICP 备案号（页脚自动展示并链接至工信部查询页）
+   - `VITE_DOWNLOAD_BASE_URL` / `VITE_BUYOUT_URL` / `VITE_RELEASE_VERSION` / `VITE_SHA256_*`：桌面端正式安装包发布配置
+3. 推送 `main` 或手动触发 **Deploy NutriLint Website to EdgeOne Pages**，随后在控制台绑定域名与 HTTPS 证书。

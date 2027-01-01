@@ -1,0 +1,17 @@
+name: Feature / Guide Suggestion
+description: 提出新交互功能、印前工具或国标合规指南建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 建议内容
+      description: 你希望新增或改进什么？解决什么具体场景？
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 参考法规或示例（可选）
+      description: 如涉及 GB 7718-2025 / GB 28050-2025 / GB 2760-2024 / 市监令 113 号条款，可附上具体条款号。

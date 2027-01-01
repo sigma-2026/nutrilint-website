@@ -1,5 +1,5 @@
 import { releaseSignup } from "../lib/releaseSignup";
-import { CONTACT_INFO } from "../lib/contactInfo";
+import { CONTACT_INFO, HAS_DIRECT_CONTACT } from "../lib/contactInfo";
 import {
   BUYOUT_URL,
   HAS_LIVE_DOWNLOADS,
@@ -889,25 +889,31 @@ export const NutriLintDownloadModal: React.FC<{
           </div>
         </details>
 
-        <div
-          className="pt-4 text-[12.5px] flex flex-wrap items-center justify-between gap-2"
-          style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
-        >
-          <span>买断与对公咨询</span>
-          <span>
-            <a
-              href={`mailto:${CONTACT_INFO.email}`}
-              className="nl-mono underline underline-offset-4"
-              style={{ color: "var(--nl-text)" }}
-            >
-              {CONTACT_INFO.email}
-            </a>
-            <span className="mx-2">·</span>
-            <span className="nl-mono" style={{ color: "var(--nl-text)" }}>
-              QQ {CONTACT_INFO.qq}
+        {HAS_DIRECT_CONTACT && (
+          <div
+            className="pt-4 text-[12.5px] flex flex-wrap items-center justify-between gap-2"
+            style={{ borderTop: "1px solid var(--nl-faint)", color: "var(--nl-muted)" }}
+          >
+            <span>买断与对公咨询</span>
+            <span>
+              {CONTACT_INFO.email && (
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="nl-mono underline underline-offset-4"
+                  style={{ color: "var(--nl-text)" }}
+                >
+                  {CONTACT_INFO.email}
+                </a>
+              )}
+              {CONTACT_INFO.email && CONTACT_INFO.qq && <span className="mx-2">·</span>}
+              {CONTACT_INFO.qq && (
+                <span className="nl-mono" style={{ color: "var(--nl-text)" }}>
+                  QQ {CONTACT_INFO.qq}
+                </span>
+              )}
             </span>
-          </span>
-        </div>
+          </div>
+        )}
     </MotionModal>
   );
 };
@@ -957,60 +963,96 @@ export const NutriLintContactModal: React.FC<{
         </div>
 
         <div className="divide-y" style={{ borderTop: "1px solid var(--nl-faint)", borderBottom: "1px solid var(--nl-faint)", borderColor: "var(--nl-faint)" }}>
-          <div className="py-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                QQ
+          {CONTACT_INFO.qq && (
+            <div className="py-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  QQ
+                </div>
+                <div className="nl-mono text-[17px] font-semibold tracking-wide mt-0.5">
+                  {CONTACT_INFO.qq}
+                </div>
               </div>
-              <div className="nl-mono text-[17px] font-semibold tracking-wide mt-0.5">
-                {CONTACT_INFO.qq}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => copy("qq", CONTACT_INFO.qq)}
-              className="inline-flex items-center gap-1.5 px-4 h-[36px] rounded-[4px] text-[13px] font-medium cursor-pointer nl-press shrink-0"
-              style={{
-                backgroundColor: copied === "qq" ? "var(--nl-ok)" : "var(--nl-button)",
-                color: copied === "qq" ? "#0b1411" : "var(--nl-on-button)",
-              }}
-            >
-              {copied === "qq" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied === "qq" ? "已复制" : "复制 QQ"}</span>
-            </button>
-          </div>
-
-          <div className="py-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
-                邮箱
-              </div>
-              <div className="nl-mono text-[15px] font-semibold truncate mt-0.5">
-                {CONTACT_INFO.email}
-              </div>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => copy("email", CONTACT_INFO.email)}
-                className="text-[13px] cursor-pointer underline underline-offset-4 hover:opacity-75 transition-opacity"
-                style={{ color: copied === "email" ? "var(--nl-ok)" : "var(--nl-second)" }}
+                onClick={() => copy("qq", CONTACT_INFO.qq)}
+                className="inline-flex items-center gap-1.5 px-4 h-[36px] rounded-[4px] text-[13px] font-medium cursor-pointer nl-press shrink-0"
+                style={{
+                  backgroundColor: copied === "qq" ? "var(--nl-ok)" : "var(--nl-button)",
+                  color: copied === "qq" ? "#0b1411" : "var(--nl-on-button)",
+                }}
               >
-                {copied === "email" ? "已复制" : "复制"}
+                {copied === "qq" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied === "qq" ? "已复制" : "复制 QQ"}</span>
               </button>
+            </div>
+          )}
+
+          {CONTACT_INFO.email && (
+            <div className="py-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  邮箱
+                </div>
+                <div className="nl-mono text-[15px] font-semibold truncate mt-0.5">
+                  {CONTACT_INFO.email}
+                </div>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => copy("email", CONTACT_INFO.email)}
+                  className="text-[13px] cursor-pointer underline underline-offset-4 hover:opacity-75 transition-opacity"
+                  style={{ color: copied === "email" ? "var(--nl-ok)" : "var(--nl-second)" }}
+                >
+                  {copied === "email" ? "已复制" : "复制"}
+                </button>
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="inline-flex items-center gap-1 px-4 h-[36px] rounded-[4px] text-[13px] font-medium"
+                  style={{
+                    border: "1px solid var(--nl-line)",
+                    color: "var(--nl-text)",
+                  }}
+                >
+                  <span>发邮件</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {CONTACT_INFO.feedbackUrl && (
+            <div className="py-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[12px]" style={{ color: "var(--nl-muted)" }}>
+                  在线反馈
+                </div>
+                <div className="text-[14px] font-medium mt-0.5">
+                  提交问题或采购需求
+                </div>
+              </div>
               <a
-                href={`mailto:${CONTACT_INFO.email}`}
+                href={CONTACT_INFO.feedbackUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 px-4 h-[36px] rounded-[4px] text-[13px] font-medium"
                 style={{
                   border: "1px solid var(--nl-line)",
                   color: "var(--nl-text)",
                 }}
               >
-                <span>发邮件</span>
+                <span>打开链接</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
-          </div>
+          )}
+
+          {!HAS_DIRECT_CONTACT && (
+            <div className="py-5 text-[13.5px] leading-relaxed" style={{ color: "var(--nl-second)" }}>
+              当前为开源预览实例，尚未配置专属客服邮箱或 QQ。如需部署自有版本，可在环境变量中设置 <code className="nl-mono">VITE_CONTACT_EMAIL</code> 与 <code className="nl-mono">VITE_CONTACT_QQ</code>。
+            </div>
+          )}
         </div>
 
         <p className="text-[12.5px] leading-relaxed" style={{ color: "var(--nl-muted)" }}>

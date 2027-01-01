@@ -13,6 +13,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_EDGEONE_DEPLOY == 'true' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -24,11 +25,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm test
       - name: Build production bundle
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-          VITE_RELEASE_SIGNUP_URL: ${{ vars.VITE_RELEASE_SIGNUP_URL }}
+          BASE_PATH: /
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_CONTACT_QQ: ${{ vars.VITE_CONTACT_QQ }}
+          VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
           VITE_ICP_RECORD: ${{ vars.VITE_ICP_RECORD }}
+          VITE_RELEASE_SIGNUP_URL: ${{ vars.VITE_RELEASE_SIGNUP_URL }}
+          VITE_DOWNLOAD_BASE_URL: ${{ vars.VITE_DOWNLOAD_BASE_URL }}
+          VITE_BUYOUT_URL: ${{ vars.VITE_BUYOUT_URL }}
+          VITE_RELEASE_VERSION: ${{ vars.VITE_RELEASE_VERSION }}
+          VITE_SHA256_MAC_ARM64: ${{ vars.VITE_SHA256_MAC_ARM64 }}
+          VITE_SHA256_MAC_X64: ${{ vars.VITE_SHA256_MAC_X64 }}
+          VITE_SHA256_WIN_X64: ${{ vars.VITE_SHA256_WIN_X64 }}
         run: pnpm build
       - name: Verify EdgeOne API token
         env:

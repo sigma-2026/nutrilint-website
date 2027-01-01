@@ -2,12 +2,31 @@
   "name": "nutrilint-website",
   "version": "4.0.0",
   "private": true,
+  "description": "Official website for NutriLint (食标尺) — offline prepackaged food label compliance checker & prepress compiler.",
+  "license": "MIT",
+  "homepage": "https://nutrilint.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sigma-2026/nutrilint-website.git"
+  },
+  "keywords": [
+    "nutrilint",
+    "food-labeling",
+    "gb7718",
+    "prepress",
+    "font-metrics",
+    "vite",
+    "react",
+    "tailwindcss"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4174 --strictPort",
     "build": "vite build",
+    "build:pages": "BASE_PATH=/nutrilint-website/ vite build",
     "build:release": "node scripts/check-release-env.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
+    "test": "node --test src/lib/motionMath.test.ts",
     "typecheck": "tsc --noEmit",
     "deploy:edgeone": "npx edgeone makers deploy ./dist -n nutrilint-website -e production --site china"
   },
